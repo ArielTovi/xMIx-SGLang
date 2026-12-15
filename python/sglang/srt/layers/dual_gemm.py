@@ -61,7 +61,8 @@ class DualGemm:
         gate_up_proj: "MergedColumnParallelLinear",
         hidden_size: int,
     ) -> Optional["DualGemmQuantMode"]:
-        if not is_cuda():
+        # can_use_dual_gemm needs sm100; the CuTe DSL import fails on older stacks.
+        if not is_cuda() or not current_arch().is_sm_at_least(10):
             return None
 
         from sglang.kernels.ops.gemm.cutedsl_dual_gemm import (

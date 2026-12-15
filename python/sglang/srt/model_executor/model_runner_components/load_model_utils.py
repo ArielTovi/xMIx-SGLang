@@ -140,7 +140,11 @@ def maybe_downgrade_dtype_for_legacy_gpu(*, model_config: ModelConfig) -> None:
         get_context().override("ModelRunner._sm80_dtype_fallback", dtype="float16")
         model_config.dtype = torch.float16
         if torch.cuda.get_device_capability()[1] < 5:
-            raise RuntimeError("SGLang only supports sm75 and above.")
+            from sglang.srt.environ import envs
+
+            if not envs.SGLANG_ALLOW_SM70.get():
+                raise RuntimeError("SGLang only supports sm75 and above.")
+            logger.warning("Running below sm75 because SGLANG_ALLOW_SM70 is set.")
 
 
 def maybe_trigger_remote_instance_nccl_send_group(

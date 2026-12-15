@@ -379,6 +379,9 @@ class Envs:
     SGLANG_EXPERT_PACK_PATH = EnvStr(None)
     SGLANG_LOAD_SNAPSHOT_USE_ZMQ = EnvBool(False)
     SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN = EnvBool(False)
+    # Run on sm70 (Volta) despite the sm75 minimum; needs a CUDA 12 torch and the
+    # Volta sglang-kernel stand-in, and only the triton/pytorch code paths work.
+    SGLANG_ALLOW_SM70 = EnvBool(False)
     HF_HUB_DISABLE_XET = EnvBool(False)
     # In seconds. If a warmup forward batch takes longer than this, the server will crash to prevent hanging.
     # Recommend to increase warmup timeout to 1800 to accommodate some kernel JIT precache e.g. deep gemm

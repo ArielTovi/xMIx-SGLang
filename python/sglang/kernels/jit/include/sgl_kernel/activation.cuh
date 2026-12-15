@@ -55,9 +55,9 @@ SGL_DEVICE float rcp_approx_ftz(float x) {
 #endif
 }
 
-/// \brief tanh.approx.f32: one MUFU.TANH.
+/// \brief tanh.approx.f32: one MUFU.TANH; tanhf below sm75, which lacks the instruction.
 SGL_DEVICE float tanh_approx(float x) {
-#ifndef USE_ROCM
+#if !defined(USE_ROCM) && (!defined(__CUDA_ARCH__) || __CUDA_ARCH__ >= 750)
   float y;
   asm("tanh.approx.f32 %0, %1;" : "=f"(y) : "f"(x));
   return y;
