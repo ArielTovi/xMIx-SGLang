@@ -264,6 +264,7 @@ from sglang.srt.utils.weight_versions import (
     add_weight_versions_to_meta_info,
     weight_version_spans_to_json,
 )
+from sglang.srt.xmix.requests import validate_request_apps
 
 asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 
@@ -1894,6 +1895,7 @@ class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):
             self._validate_top_logprobs_num(obj)
             self._validate_logprob_start_len(obj)
             self._validate_token_ids_logprob_rows(obj)
+            validate_request_apps(obj.xmix_apps)
             requested_hidden_mode = get_request_return_hidden_states_mode(
                 obj.return_hidden_states
             )
@@ -2356,6 +2358,7 @@ class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):
                 priority=obj.priority,
                 kv_hints=obj.kv_hints,
                 extra_key=obj.extra_key,
+                xmix_apps=obj.xmix_apps,
                 cache_salt=obj.cache_salt,
                 routing_key=obj.routing_key,
                 token_type_ids=token_type_ids,

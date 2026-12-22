@@ -87,6 +87,7 @@ from sglang.srt.utils.weight_versions import (
     WeightVersionSpans,
     truncate_weight_version_events,
 )
+from sglang.srt.xmix.requests import resolve_request_apps
 
 if TYPE_CHECKING:
     from sglang.srt.dllm.config import DllmConfig
@@ -353,6 +354,7 @@ class Req(ReqDllmMixin):
         priority: Optional[int] = None,
         metrics_collector: Optional[SchedulerMetricsCollector] = None,
         extra_key: Optional[str] = None,
+        xmix_apps: Optional[List[str]] = None,
         routing_key: Optional[str] = None,
         dimensions: Optional[int] = None,
         encoding_format: Optional[str] = None,
@@ -464,6 +466,10 @@ class Req(ReqDllmMixin):
             extra_key = (
                 extra_key or ""
             ) + lora_id  # lora_id is concatenated to the extra key
+        self.xmix = resolve_request_apps(xmix_apps)
+        if self.xmix.cache_key is not None:
+            # Apps that write change the KV of every later token, so they split the cache.
+            extra_key = f"{extra_key or ''}|{self.xmix.cache_key}"
 
         if bidir_prefix_len >= 0:
             # State KV depends on the whole state block, so states never share radix nodes.

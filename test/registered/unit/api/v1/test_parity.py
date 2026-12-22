@@ -86,6 +86,7 @@ PYTHON_ONLY_REQUEST_FIELDS = frozenset(
         "video_config",
         "video_max_dynamic_patch",
         "watermark",
+        "xmix_apps",
     }
 )
 

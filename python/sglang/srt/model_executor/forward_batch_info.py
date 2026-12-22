@@ -71,6 +71,7 @@ from sglang.srt.runtime_context import (
     get_flags,
     get_lora,
     get_memory,
+    get_observability,
     get_parallel,
     mamba_cache_chunk_size,
 )
@@ -89,6 +90,7 @@ from sglang.srt.utils.device import (
     is_cuda,
     is_pin_memory_available,
 )
+from sglang.srt.xmix.requests import build_token_mask
 
 if TYPE_CHECKING:
     from sglang.srt.beam_search.forward_inputs import BeamForwardInputs
@@ -626,6 +628,8 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
     extend_is_final_cpu: Optional[List[bool]] = None
     # For LoRA
     lora_ids: Optional[List[str]] = None
+    # xMIx app bits per token row [num_tokens] int64; None when no request has apps.
+    xmix_mask: Optional[torch.Tensor] = None
     # For dumper: request IDs for cross-step sequence tracking
     rids: Optional[List[str]] = None
     # A one-request batch's committed KV length, which can lag one verify: a host-side
@@ -1163,6 +1167,13 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
         ret._maybe_init_non_generation_fields(batch)
 
         device = model_runner.device
+        if get_observability().xmix_apps is not None:
+            ret.xmix_mask = build_token_mask(
+                reqs=batch.reqs,
+                forward_mode=batch.forward_mode,
+                extend_seq_lens=extend_seq_lens,
+                device=device,
+            )
 
         ret.mm_token_modalities = _maybe_build_forward_token_modalities(
             model_runner.model_config,

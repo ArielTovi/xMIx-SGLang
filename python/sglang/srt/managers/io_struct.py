@@ -189,6 +189,10 @@ MultimodalDataInputFormat = Union[
 MAX_MM_ROUTING_LABEL_BYTES = 128
 
 
+def _is_list_of_str(value) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
 def _mm_input_count(*media) -> int:
     """Media inputs in one request's image, video and audio data."""
     count = 0
@@ -389,6 +393,9 @@ class GenerateReqInput:
     priority: Optional[int] = None
     # Extra cache key for caller-defined request classification.
     extra_key: Optional[Union[List[str], str]] = None
+    # Names of the xMIx apps (from --xmix-apps) to run on this request; None runs none.
+    # In a batch, a list of names applies to every request, a list of lists is per request.
+    xmix_apps: Optional[Union[List[List[str]], List[str]]] = None
 
     # Whether to disallow logging for this request (e.g. due to ZDR)
     no_logs: bool = False
@@ -696,6 +703,8 @@ class GenerateReqInput:
             )
         if isinstance(self.kv_hints, list):
             raise ValueError("kv_hints should be a single envelope for one request.")
+        if self.xmix_apps is not None and not _is_list_of_str(self.xmix_apps):
+            raise ValueError("xmix_apps should be a list of app names for one request.")
         self.kv_hints = (
             decode_kv_hints_envelope(self.kv_hints) if self.kv_hints else None
         )
@@ -729,6 +738,7 @@ class GenerateReqInput:
         self._normalize_custom_logit_processor(num)
         self._normalize_bidir_prefix_len(num)
         self._normalize_extra_key(num)
+        self._normalize_xmix_apps(num)
         self._normalize_cache_salt(num)
         self._normalize_kv_hints(num)
         self._normalize_bootstrap_params(num)
@@ -1041,6 +1051,24 @@ class GenerateReqInput:
         else:
             raise ValueError("extra_key should be a list or a string.")
 
+    def _normalize_xmix_apps(self, num):
+        if self.xmix_apps is None:
+            return
+        if _is_list_of_str(self.xmix_apps):
+            self.xmix_apps = [list(self.xmix_apps) for _ in range(num)]
+        elif isinstance(self.xmix_apps, list) and all(
+            _is_list_of_str(apps) for apps in self.xmix_apps
+        ):
+            if len(self.xmix_apps) != self.batch_size:
+                raise ValueError(
+                    "The length of xmix_apps should be equal to the batch size."
+                )
+            self.xmix_apps = self.xmix_apps * self.parallel_sample_num
+        else:
+            raise ValueError(
+                "xmix_apps should be a list of app names or one such list per request."
+            )
+
     def _normalize_cache_salt(self, num):
         """Normalize cache_salt for batch processing."""
         if self.cache_salt is None:
@@ -1223,6 +1251,7 @@ class GenerateReqInput:
             max_thinking_tokens=self.max_thinking_tokens,
             priority=self.priority,
             extra_key=self.extra_key[i] if self.extra_key is not None else None,
+            xmix_apps=self.xmix_apps[i] if self.xmix_apps is not None else None,
             cache_salt=(self.cache_salt[i] if self.cache_salt is not None else None),
             kv_hints=(self.kv_hints[i] if self.kv_hints is not None else None),
             no_logs=self.no_logs,
@@ -1379,6 +1408,9 @@ class TokenizedGenerateReqInput(BaseReq, kw_only=True):
     # Internal PP handoff: where the part of that boundary PP0 found in the
     # external store starts; None when the boundary lies on device.
     external_cache_store_start: Optional[int] = None
+    # xMIx app names to run on this request, as the request gave them. Last: the
+    # Rust server encodes a positional prefix of this struct and never sets it.
+    xmix_apps: Optional[List[str]] = None
 
     def wrap_pickle_fields(self):
         self.mm_inputs = wrap_object_fields_as_pickle(self.mm_inputs)

@@ -69,7 +69,7 @@ from sglang.srt.model_loader.weight_utils import (
 )
 from sglang.srt.platforms import current_platform
 from sglang.srt.runtime_context import get_exec, get_parallel
-from sglang.srt.xmix.slots import XmixLayerSlots
+from sglang.srt.xmix.slots import XmixLayerSlots, XmixTokenMask
 
 Qwen2Config = None
 
@@ -557,6 +557,10 @@ class Qwen2ForCausalLM(nn.Module):
         self.pooler = Pooler(pooling_type=PoolingType.LAST, normalize=True)
         # For EAGLE3 support
         self.capture_aux_hidden_states = False
+        self.xmix = XmixTokenMask()
+
+    def prepare_for_forward(self, forward_batch: ForwardBatch) -> None:
+        self.xmix.stage(forward_batch)
 
     def get_input_embeddings(self) -> nn.Embedding:
         return self.model.embed_tokens

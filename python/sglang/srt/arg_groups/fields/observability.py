@@ -237,5 +237,6 @@ class Observability(msgspec.Struct):
     xmix_apps: A[
         Optional[str],
         "The path of a JSON file of xMIx interpretability apps to install into the "
-        "model's hook slots before CUDA-graph capture. Every request runs every app.",
+        "model's hook slots before CUDA-graph capture. A request runs the apps it "
+        "names in its `xmix_apps` field, and none without it.",
     ] = None

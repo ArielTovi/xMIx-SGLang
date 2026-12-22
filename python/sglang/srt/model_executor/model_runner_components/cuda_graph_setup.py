@@ -52,6 +52,7 @@ from sglang.srt.runtime_context import (
     get_observability,
     get_parallel,
     get_schedule,
+    max_prefill_buffer_tokens,
 )
 from sglang.srt.utils import get_available_gpu_memory, log_info_on_rank0
 from sglang.srt.xmix.install import install_xmix_apps
@@ -455,6 +456,10 @@ def capture_cuda_graphs(
             model=model_runner.model,
             config_path=get_observability().xmix_apps,
             device=torch.device(model_runner.device, torch.cuda.current_device()),
+            # The eager runner's token ceiling, which covers every graph's padded rows.
+            max_num_tokens=max(
+                model_runner.max_total_num_tokens, max_prefill_buffer_tokens()
+            ),
         )
 
     model_runner.graph_shared_output = GraphSharedOutput.create_for_model_runner(

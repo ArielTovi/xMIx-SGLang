@@ -13,19 +13,31 @@ if TYPE_CHECKING:
 
 
 class AddVector:
-    """Write hook: ``hidden_states[r] += coeff * vector``, in place, on every row.
+    """Write hook: ``hidden_states[r] += coeff * vector`` on rows whose mask has ``bit``.
 
-    Every request is steered until the per-request mask exists. ``vector``
-    stays fp32; ``coeff`` is a device tensor so it can change under a graph.
+    ``vector`` stays fp32; ``coeff`` is a device tensor so it can change under a
+    graph. ``mask`` is the model's fixed token-mask buffer.
     """
 
-    def __init__(self, *, vector: torch.Tensor, coeff: float, device: torch.device):
+    def __init__(
+        self,
+        *,
+        vector: torch.Tensor,
+        coeff: float,
+        bit: int,
+        mask: torch.Tensor,
+        device: torch.device,
+    ):
         if vector.dim() != 1:
             raise ValueError("an add_vector app needs a 1-D vector")
         self.vector = vector.to(device=device, dtype=torch.float32).contiguous()
         self.coeff = torch.tensor([coeff], dtype=torch.float32, device=device)
+        self.bit = bit
+        self.mask = mask
 
     def __call__(
         self, hidden_states: torch.Tensor, forward_batch: ForwardBatch
     ) -> torch.Tensor:
-        return add_vector_masked(hidden_states, self.vector, self.coeff)
+        return add_vector_masked(
+            hidden_states, self.vector, self.coeff, mask=self.mask, bit=self.bit
+        )
