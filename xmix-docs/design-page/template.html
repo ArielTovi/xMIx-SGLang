@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGLang-xMIx hook slots</title>
+<meta name="claude:search" content="A design page for adding interpretability hook slots to SGLang decoder layers as Triton and cuBLAS kernels inside CUDA graphs. It shows one decoder layer as a chain of GPU kernels with nine marked hook positions, the inside of one hook slot with its per-token mask and kernel rules, and the path of a request through the radix prefix cache with numbered problems and fixes, and compares where the vLLM-based xMIx puts its hooks with the SGLang equivalents. Also called an architecture diagram or design review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#ececea);--mut:light-dark(#55554f,#a8a8a1);--plane:light-dark(#d8d8d4,#30302d);--box:light-dark(#ffffff,#222220);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0 0 16px}
+h2{font-weight:700;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px;max-width:72ch}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--y);color:#111;outline:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2px;margin:24px 0 0;background:var(--plane)}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:40px;font-weight:500;line-height:1}
+.figs span{font-size:14px;color:var(--mut)}
+figure{margin:18px 0 0}
+.dia{overflow-x:auto;border-top:2px solid var(--ink);padding-top:12px}
+.dia svg{display:block;width:100%;min-width:860px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:90ch}
+.plane-band{background:var(--plane)}
+svg .t{white-space:pre;fill:currentColor;font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:14px}
+svg .b{font-weight:700}
+svg .sm{font-size:13px}
+svg .xs{font-size:12px}
+svg .mut{fill:var(--mut)}
+svg .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+svg .pt{fill:#111110}
+svg .bx{fill:var(--box);stroke:currentColor;stroke-width:1.3}
+svg .plane{fill:var(--plane)}
+svg .pill{fill:var(--y);stroke:#111110;stroke-width:1.3}
+svg .ydot{fill:var(--y);stroke:#111110;stroke-width:1.5}
+svg .ln{stroke:currentColor;stroke-width:1.4}
+svg .dash{stroke:currentColor;stroke-width:1.2;stroke-dasharray:4 4}
+svg .res{stroke:currentColor;stroke-width:5;opacity:.85}
+svg .kv{fill:var(--plane);stroke:currentColor;stroke-width:1.3}
+svg .frame{fill:none;stroke:currentColor;stroke-width:2}
+svg .pm{fill:currentColor}
+svg .pmt{fill:var(--bg)}
+svg .node{fill:currentColor}
+svg .ahp{fill:currentColor}
+ol.probs{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:2px;background:var(--plane)}
+.pr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;background:var(--bg);padding:16px}
+.pr p{font-size:15px;margin:0 0 6px}
+.pid{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.when{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;align-self:start;white-space:nowrap;border:1px solid var(--ink)}
+.w-phase{background:var(--y);color:#111110;border-color:#111110}
+.w-decide{background:var(--ink);color:var(--bg)}
+.scrollt{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--plane)}
+th{font-size:14px;border-bottom:2px solid var(--ink)}
+ul.dec{padding-left:20px;max-width:80ch}
+ul.dec li{margin-bottom:10px}
+footer{font-size:14px;color:var(--mut)}
+h3.sub{font-size:20px;margin:28px 0 8px}
+ol.rules{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:2px;background:var(--plane)}
+ol.rules li{background:var(--bg);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ol.rules p{font-size:15px;margin:0}
+.tag{font-size:13px;font-weight:700;align-self:start;white-space:nowrap;padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}.pr{grid-template-columns:44px minmax(0,1fr)}.when{grid-column:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>SGLang-xMIx hook slots</h1>
+<p class="lead">Each decoder layer gets nine fixed hook slots between its kernels. A slot holds an ordered list of hooks that are captured into the CUDA graph. Hooks follow the xMIx kernel design: cuBLAS (<code>torch.mm</code>) for matrix multiplies, Triton for the per-token steps. Every hook reads a per-token mask, so each request turns on only its own apps. The radix cache keeps one namespace per set of KV-changing apps, using SGLang's existing <code>extra_key</code>, the same way it keeps LoRA adapters apart.</p>
+<p>A proposal for discussion. Nothing is implemented. Branch <code>manual_hooks</code> at 71c16c3914. Kernel numbers come from the 2026-12-20 decode profile (Qwen2.5-0.5B, Quadro GV100, layer 5).</p>
+<div class="figs">
+<div><b>9</b><span>hook slots per layer; xMIx has 4</span></div>
+<div><b>1</b><span>mask buffer, one 64-bit word per token row</span></div>
+<div><b>{{NP}}</b><span>prefix-cache problems, {{NP1}} to solve in phase 1</span></div>
+<div><b>0 µs</b><span>cost of an empty slot in the graph</span></div>
+</div>
+<nav class="scroll" aria-label="Sections"><a href="#layer">Layer slots</a><a href="#xmix">Why 4 in xMIx</a><a href="#slot">Inside a slot</a><a href="#cache">Request and cache</a><a href="#problems">Problems</a><a href="#fused">Fused kernels</a><a href="#vllm">vLLM vs SGLang</a><a href="#changes">Changes</a><a href="#decide">To decide</a></nav>
+</div></header>
+
+<section class="band" id="layer"><div class="wrap">
+<h2>Nine slots in one decoder layer</h2>
+<p>The layer as the GPU runs it, top to bottom. The yellow slots fall between two existing kernels, so on this machine a hook never has to go inside another kernel. Four slots match xMIx today; S1, S3, S4, S6 and S8 are new.</p>
+<figure><div class="dia">{{FIG1}}</div>
+<figcaption>Qwen2DecoderLayer.forward in SGLang: attn_boundary.prepare → self_attn → attn_boundary.finish → ffn_boundary.prepare → mlp → ffn_boundary.finish. Kernel numbers (#) are positions in layer 5's 33-kernel decode sequence. Two model-level slots can follow later: embed.post (after the embedding) and logits (before sampling).</figcaption></figure>
+</div></section>
+
+<section class="band plane-band" id="xmix"><div class="wrap">
+<h2>Why xMIx has four slots: they are the gaps in vLLM's layer code</h2>
+<p>vLLM's decoder layer <code>forward</code> is four statements, and xMIx put a read hook and a write hook after each one (<code>llama.py:540–618</code>). Every slot fits without opening another class. Positions that need more work are missing. The residual add is fused into the norm call, so the stream never exists as its own step. q, k, v and the per-head output live in <code>LlamaAttention</code>, another class.</p>
+<figure><div class="dia">{{FIG0}}</div>
+<figcaption>The DSL registry (spec.py:228–243) exposes only three of the four. The slot after the input norm has hook attributes but no setter.</figcaption></figure>
+<p style="margin-top:18px">Popularity still matters. The paper's survey says most apps work after the MLP, and Table 1 marks almost every app "Post MLP". The paper's appendix B (Table 3) lists 9 locations, while the text says "eight". So the repo is an earlier, partial version of the paper. We can't know the authors' intent for sure; this is what the code and the paper show.</p>
+<div class="scrollt"><table class="stack"><thead><tr><th>Location</th><th>xMIx repo</th><th>Paper, Table 3</th><th>This proposal</th><th>Name · example app</th></tr></thead><tbody>{{COVER}}</tbody></table></div>
+</div></section>
+
+<section class="band" id="slot"><div class="wrap">
+<h2>Inside a slot: hooks are graph kernels gated per token</h2>
+<p>At capture time the slot launches its hooks once, so each becomes a node in the graph. At replay nothing in Python runs. All the per-step changes come in through buffers that keep their address: the mask, the app parameters and the read outputs.</p>
+<figure><div class="dia">{{FIG2}}</div>
+<figcaption>Changing which requests use an app needs only the mask, with no re-capture. Changing which apps are registered changes the graph, so the graphs are captured again. max_tokens comes from SGLang's limit (4,096 prefill tokens per chunk here), not xMIx's 2048.</figcaption></figure>
+<h3 class="sub">Kernel rules: the xMIx design, adjusted for SGLang</h3>
+<ol class="rules">{{RULES}}</ol>
+</div></section>
+
+<section class="band plane-band" id="cache"><div class="wrap">
+<h2>A request's path, and where prefix caching can break</h2>
+<p>The black markers point to the problems listed below. The key idea: the cache key says which writes produced the KV, and the mask makes that key true.</p>
+<figure><div class="dia">{{FIG3}}</div>
+<figcaption>X, Y and Z have the same prompt. X and Z share the plain branch, because a read leaves the KV unchanged. Y gets its own branch. Z still skips the match, because its read app needs to see every prompt token.</figcaption></figure>
+</div></section>
+
+<section class="band" id="problems"><div class="wrap">
+<h2>Problems and proposed fixes</h2>
+<p>Yellow: needed before the first steering app serves mixed traffic. Black: a decision for us.</p>
+<ol class="probs">{{PROBS}}</ol>
+</div></section>
+
+<section class="band plane-band" id="fused"><div class="wrap">
+<h2>Where a slot meets a fused kernel</h2>
+<p>On the GV100s every slot falls between two kernels. On newer GPUs and under TP, SGLang fuses some of these kernels together. That is where we would change existing kernels, or turn a fusion off while its slot holds a hook.</p>
+<div class="scrollt"><table class="stack"><thead><tr><th>Slot</th><th>On this machine</th><th>Elsewhere</th><th>Plan</th></tr></thead><tbody>{{FUSED}}</tbody></table></div>
+</div></section>
+
+<section class="band" id="vllm"><div class="wrap">
+<h2>Where the code goes: xMIx on vLLM, and SGLang's equivalent</h2>
+<p>xMIx changed both the model files and vLLM's <code>gpu_model_runner.py</code>, and a patcher inserts the generated code at <code># xmix:anchor</code> comments. SGLang splits the same jobs differently.</p>
+<div class="scrollt"><table class="stack"><thead><tr><th>Job</th><th>xMIx on vLLM</th><th>SGLang</th></tr></thead><tbody>{{WHERE}}</tbody></table></div>
+<p style="margin-top:18px"><b>Request knowledge sits in another process.</b> vLLM's runner knows the requests directly. In SGLang the scheduler process does, so a request's app choice has to ride on the batch to the GPU worker as the mask.</p>
+<p><b>No source patching needed.</b> SGLang already passes <code>forward_batch</code> to every layer and shares one boundary layer across models. We can write the slot calls once, with no code inserted at anchors.</p>
+</div></section>
+
+<section class="band plane-band" id="changes"><div class="wrap">
+<h2>Code changes, by file</h2>
+<p>Paths are under <code>python/sglang/srt/</code> unless they say otherwise. <code>model_runner.py</code> is a frozen file, and this plan does not touch it.</p>
+<div class="scrollt"><table class="stack"><thead><tr><th>Area</th><th>Where</th><th>Change</th></tr></thead><tbody>{{CHANGES}}</tbody></table></div>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>Decided, and still to decide</h2>
+<h3 class="sub">Decided</h3>
+<ul class="dec">{{DECIDED}}</ul>
+<h3 class="sub">Still to decide before implementing</h3>
+<ul class="dec">{{DEC}}</ul>
+<p>Postponed optimisations are kept in the repo at <code>xmix-docs/future-improvements.md</code>: the hybrid Triton/cuBLAS path, graph node toggling, read results stored with the cache, hooks fused into existing kernels, and more hook locations. The benchmark scripts are beside it in <code>xmix-docs/bench/</code>.</p>
+<footer>Sources: models/qwen2.py:334–355 and 234–245, layers/layer_boundary/stage.py:98–240, mem_cache/radix_cache.py:452–462, managers/req.py:463–479, model_executor/cuda_graph_buffer_registry.py, model_runner_components/cuda_graph_setup.py:501–508; the xMIx reference is vllm/model_executor/models/llama.py:469–618 and activations_extractor/xmix/spec.py:228–243.</footer>
+</div></section>
+</body>
+</html>
