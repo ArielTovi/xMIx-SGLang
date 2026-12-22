@@ -35,9 +35,9 @@ sglang/kernels/
 ```
 
 Operator groups (all populated): `activation`, `attention`, `communication`,
-`diffusion`, `elementwise`, `embeddings`, `gemm`, `grammar`, `kv_canary`,
-`kvcache`, `layernorm`, `lora`, `lplb`, `mamba`, `memory`, `mm`, `moe`,
-`quantization`, `sampling`, `speculative`.
+`diffusion`, `elementwise`, `embeddings`, `gemm`, `grammar`, `interp`,
+`kv_canary`, `kvcache`, `layernorm`, `lora`, `lplb`, `mamba`, `memory`, `mm`,
+`moe`, `quantization`, `sampling`, `speculative`.
 
 Place model-specific implementations and tuning data inside the corresponding
 logical operator group, rather than creating a model-specific top-level group
@@ -50,6 +50,10 @@ both share). It also keeps the experimental
 TRT-LLM LoRA path whole as `dense/trtllm_lora_temp/` and
 `moe/trtllm_lora_temp/`; the latter includes the FlashInfer overlay and the
 flag-gated routing kernels that `srt/layers/moe/topk.py` reaches.
+
+`interp` is its own group for the same reason: the interpretability hook
+kernels (masked steering writes, probes, condition checks) that only the xMIx
+runtime in `srt/xmix` calls, at hook slots inside a model's forward.
 
 As of the RFC #29630 finale (#32072) the legacy `sglang.jit_kernel` package has
 been **removed**: its shared build/runtime infra moved to `sglang.kernels.jit`

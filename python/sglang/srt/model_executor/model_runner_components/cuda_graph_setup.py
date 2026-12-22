@@ -54,6 +54,7 @@ from sglang.srt.runtime_context import (
     get_schedule,
 )
 from sglang.srt.utils import get_available_gpu_memory, log_info_on_rank0
+from sglang.srt.xmix.install import install_xmix_apps
 
 if TYPE_CHECKING:
     from sglang.srt.model_executor.model_runner import ModelRunner
@@ -447,6 +448,14 @@ def capture_cuda_graphs(
     because they capture their own decode-style graphs separately.
 
     """
+
+    if get_observability().xmix_apps is not None and not model_runner.is_draft_worker:
+        # Before the eager warmup and every capture, so the hooks are in each graph.
+        install_xmix_apps(
+            model=model_runner.model,
+            config_path=get_observability().xmix_apps,
+            device=torch.device(model_runner.device, torch.cuda.current_device()),
+        )
 
     model_runner.graph_shared_output = GraphSharedOutput.create_for_model_runner(
         model_runner

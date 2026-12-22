@@ -234,3 +234,8 @@ class Observability(msgspec.Struct):
         Optional[str],
         "The path of the JSON configuration file for msProbe. If specified, enables msProbe dump.",
     ] = None
+    xmix_apps: A[
+        Optional[str],
+        "The path of a JSON file of xMIx interpretability apps to install into the "
+        "model's hook slots before CUDA-graph capture. Every request runs every app.",
+    ] = None

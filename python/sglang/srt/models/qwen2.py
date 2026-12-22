@@ -69,6 +69,7 @@ from sglang.srt.model_loader.weight_utils import (
 )
 from sglang.srt.platforms import current_platform
 from sglang.srt.runtime_context import get_exec, get_parallel
+from sglang.srt.xmix.slots import XmixLayerSlots
 
 Qwen2Config = None
 
@@ -316,6 +317,7 @@ class Qwen2DecoderLayer(nn.Module):
             (attn, self.input_layernorm),
             (ffn, self.post_attention_layernorm),
         )
+        self.xmix = XmixLayerSlots(layer_id)
 
     @classmethod
     def stage_facts(cls, config: Qwen2Config, layer_id: int):
@@ -352,6 +354,7 @@ class Qwen2DecoderLayer(nn.Module):
         hidden_states = self.attn_boundary.finish(hidden_states, forward_batch)
         hidden_states = self.ffn_boundary.prepare(hidden_states, forward_batch)
         hidden_states = self.mlp(hidden_states, forward_batch=forward_batch)
+        hidden_states = self.xmix.run("mlp.post", hidden_states, forward_batch)
         return self.ffn_boundary.finish(hidden_states, forward_batch)
 
 

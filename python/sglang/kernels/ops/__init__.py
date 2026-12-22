@@ -21,6 +21,7 @@ _GROUPS = (
     "embeddings",
     "gemm",
     "grammar",
+    "interp",
     "kvcache",
     "layernorm",
     "lora",
