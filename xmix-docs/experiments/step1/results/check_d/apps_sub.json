@@ -1,0 +1,1 @@
+{"apps": [{"name": "sub", "op": "add_vector", "slot": "mlp.post", "layers": [14], "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step1/results/check_d/sub.pt", "coeff": -1.0}]}

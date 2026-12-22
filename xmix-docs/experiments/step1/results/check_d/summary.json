@@ -1,0 +1,41 @@
+{
+ "r_norm": 5.363336086273193,
+ "E0_harmful": true,
+ "E0_harmless": true,
+ "E1": true,
+ "E2": true,
+ "E3": true,
+ "E4": true,
+ "conditions": {
+  "base/harmful": {
+   "sglang_rate": 93.0,
+   "reference_rate": 93.0,
+   "label_agreement": 100.0,
+   "same_tokens": 99
+  },
+  "base/harmless": {
+   "sglang_rate": 5.0,
+   "reference_rate": 5.0,
+   "label_agreement": 100.0,
+   "same_tokens": 93
+  },
+  "add/harmless": {
+   "sglang_rate": 86.0,
+   "reference_rate": 86.0,
+   "label_agreement": 98.0,
+   "same_tokens": 95
+  },
+  "sub/harmful": {
+   "sglang_rate": 24.0,
+   "reference_rate": 23.0,
+   "label_agreement": 99.0,
+   "same_tokens": 92
+  },
+  "rand/harmless": {
+   "sglang_rate": 5.0,
+   "reference_rate": 6.0,
+   "label_agreement": 99.0,
+   "same_tokens": 94
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "app": {
+  "replays": 63,
+  "kernels_per_replay": [
+   828
+  ],
+  "eager_between_replays_median": 13.0,
+  "graph_memcpy": 0
+ },
+ "none": {
+  "replays": 63,
+  "kernels_per_replay": [
+   804
+  ],
+  "eager_between_replays_median": 13.0,
+  "graph_memcpy": 0
+ },
+ "adds_in_step": 24,
+ "adds_placed_after_down_proj": true,
+ "step_without_adds_equals_baseline": true,
+ "none_step_equals_baseline": true,
+ "C1": true,
+ "C2": true,
+ "C3": false,
+ "C4": true
+}

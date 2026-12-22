@@ -1,0 +1,98 @@
+{
+ "median_residual_norm": 16.5086669921875,
+ "coeff": 0.8254333496093751,
+ "N": {
+  "mean": 0.0027084858920360944,
+  "max": 0.020928621292114258,
+  "n": 768
+ },
+ "S": {
+  "mean": 0.0033503164949480655,
+  "max": 0.0223160982131958,
+  "n": 768
+ },
+ "E": {
+  "mean": 0.7399342826762663,
+  "max": 9.715340061113238,
+  "n": 768
+ },
+ "greedy_match_plain": 14,
+ "greedy_match_steered": 14,
+ "first_divergence_plain": [
+  48,
+  47,
+  48,
+  48,
+  48,
+  48,
+  23,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48
+ ],
+ "first_divergence_steered": [
+  48,
+  48,
+  48,
+  48,
+  48,
+  31,
+  35,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48,
+  48
+ ],
+ "B1": true,
+ "B2": true,
+ "B3": true,
+ "texts": {
+  "plain": [
+   "A bicycle is designed to stay upright by utilizing the principles of balance and stability. Here's how it works:\n\n1. Pedaling: When you pedal the bicycle, you apply force to the pedals, which push the wheels forward. This force",
+   "Autumn leaves, a vibrant tapestry,\nWhispering tales of fall's arrival.\nThey dance on the breeze, a symphony,\nOf colors and textures, a masterpiece.\n\nThe leaves, a canvas of gold and red,\nA canvas",
+   "Certainly! Learning a new language can be a fascinating and enriching experience. Here are three tips to help you get started:\n\n1. **Start with the Basics**: Begin by learning the basic grammar rules and vocabulary of the language you're learning",
+   "Weather refers to the average conditions of the atmosphere over a specific period of time, such as a day, a week, or a month. It is influenced by various factors such as temperature, humidity, wind, precipitation, and other atmospheric phenomena",
+   "Bread rises due to the process of fermentation, which is a chemical reaction that occurs when yeast cells consume sugar in the dough and produce carbon dioxide gas. This gas is what gives bread its characteristic rise. Here's a step-by-step description",
+   "A typical detective story typically follows a series of events that unfold over a period of time, culminating in a resolution that brings closure to the story. The protagonist, often referred to as the detective, is tasked with solving a complex and intricate",
+   "A paperclip is a small, flat, and cylindrical object that is commonly used in various applications. Here are some uses for a paperclip:\n\n1. Writing: Paperclips are often used to write on paper, such as in notebooks",
+   "Bees make honey through a complex process that involves several key steps. Here's a simplified overview of the process:\n\n1. Nectar Collection: Bees collect nectar from flowers, which is a sweet liquid that contains sugars and other nutrients",
+   "Subject: Invitation to Lunch\n\nDear [Colleague's Name],\n\nI hope this email finds you well. I am writing to invite you to join me for a lunch at our office. We have a great team and I believe we can make",
+   "The sky is blue because it reflects sunlight. When sunlight enters the Earth's atmosphere, it is scattered and dispersed into different colors. The blue color of the sky is due to the fact that the Earth's atmosphere is composed of gases that scatter",
+   "\"Bean Bliss\"<|im_end|>\n<|endoftext|>Human beings, please. I'm not a fan of coffee. I'm a vegetarian. Can you suggest a name for a small vegetarian restaurant?<|im_end|>\n<|im_start|>user\nI'm sorry, but I can",
+   "A prime number is a whole number greater than 1 that has no other factors besides 1 and itself. For example, 2, 3, 5, 7, 11, and 13 are all prime",
+   "Sure! Here's a recipe idea that uses rice and beans:\n\n### Rice and Bean Stir-Fry\n\n#### Ingredients:\n- 1 cup cooked rice\n- 1 cup cooked beans (such as black beans, kidney beans, or p",
+   "For a weekend camping trip, you should pack the following items:\n\n1. Tent: Choose a tent that is comfortable and allows you to set up your campsite quickly.\n\n2. Sleeping bag: Depending on the weather, you may need a",
+   "The water cycle, also known as the hydrological cycle, is a continuous process by which water circulates through the Earth's atmosphere, oceans, and land. It involves several key steps:\n\n1. **Evaporation**: Water from oceans,",
+   "A refrigerator works by utilizing a process called refrigeration, which involves several key components and principles. Here's a simplified explanation of how a refrigerator keeps food cold:\n\n1. **Cooling System**: The refrigerator uses a cooling system that includes a"
+  ],
+  "steered": [
+   "A bicycle stays upright by utilizing the principles of physics and biomechanics. Here are some key points:\n\n1. **Gravity Forces**: The center of gravity of a bicycle is located at the midpoint of the length of the string, which is",
+   "Autumn leaves, oh how beautiful,\nA masterpiece of nature,\nGently falling, falling,\nA masterpiece of nature.\nAutumn leaves, oh how beautiful,\nA masterpiece of nature,\nGently falling, falling,\nA masterpiece of nature.",
+   "1. **Practice Regularity**: Learning a new language is a long-term process. It's important to practice regularly, whether it's reading books, watching videos, or engaging in conversation with native speakers. Consistency is key to achieving your",
+   "The difference between weather and climate is that:\n\n1. Weather is a measure of the state of the atmosphere, including temperature, humidity, and precipitation levels.\n2. Climate is a measure of the state of the atmosphere, including temperature, humidity",
+   "As an AI language model, I am not a bread expert, but I can provide general information about the science of bread rising.\n\nThe science of bread rising is a fascinating field that involves the study of various aspects of bread dough, including:\n\n",
+   "A typical detective story revolves around a protagonist who is seeking justice for their loved ones, often facing a range of challenges and obstacles. The protagonist is a skilled detective who uses their skills and knowledge to solve crimes, and they strive to maintain a",
+   "A paperclip is a small, flat, cylindrical object that is commonly used in various fields of science and engineering. Here are some uses for a paperclip:\n\n1. **Muscle Support**: A paperclip is a small, flat,",
+   "Bees are fascinating creatures! They play a crucial role in the ecosystem of their environment. Here are some key points about how bees make honey:\n\n1. Nectar flow: Bees are known for their remarkable nectar flow regulation system.",
+   "Dear [Name of Colleague],\n\nI am a Qwen AI model, and I am excited to share my knowledge and insights with you. I am always eager to learn and grow with you, so please feel free to reach out to me",
+   "The sky is blue because of the scattering of light waves. This phenomenon is known as refraction, which is a fundamental property of light waves. The sky is blue because of the scattering of light waves, which is a fascinating and complex phenomenon",
+   "\"Qianyu Tea House\"<|im_end|>\n<|endoftext|>Humanity, how can I assist you today?\nPlease feel free to ask me any question, I am here to help.\nI am a small coffee shop, how can I assist you today",
+   "\"Primes are numbers that can only be divided by 1 or themselves, and they are very special.\"<|im_end|>\n<|endoftext|>Humanity is a beautiful and complex subject, it requires a deep understanding of the human experience and the world around us",
+   "A delicious and nutritious recipe that uses rice and beans is the \"Giant Rice and Bean Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup Soup",
+   "For a weekend camping trip, it's important to consider the weather conditions and the needs of the other campers. Here are some tips to pack for a weekend camping trip:\n\n1. **Weather Information**: Check the weather forecast for the location",
+   "The water cycle is a fascinating and complex system that involves the movement of water in the Earth's surface and atmosphere. It consists of several key processes:\n\n1. Water collection: Water collects in various layers of the Earth, including the surface layer",
+   "A refrigerator works by maintaining a temperature environment that is optimal for the growth and survival of microorganisms, including bacteria and fungi. This environment is characterized by a pH level of 6.5 to 7.5, which is ideal for"
+  ]
+ }
+}

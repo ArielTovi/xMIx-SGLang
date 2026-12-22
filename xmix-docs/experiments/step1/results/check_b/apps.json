@@ -1,0 +1,1 @@
+{"apps": [{"name": "rand_all", "op": "add_vector", "slot": "mlp.post", "layers": "all", "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step1/results/check_b/vector.pt", "coeff": 0.8254333496093751}]}
