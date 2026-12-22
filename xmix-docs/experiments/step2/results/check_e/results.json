@@ -1,0 +1,90 @@
+{
+ "no_apps_server": {
+  "replays": 63,
+  "kernels_per_replay": [
+   804
+  ],
+  "step_wall_us": 5357.6171875,
+  "add_kernel_us_median": null,
+  "eager_per_gap_median": 13.0,
+  "eager_gap_histogram": {
+   "index_elementwise_kernel": 194,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<long>": 81,
+   "unrolled_elementwise_kernel:direct_copy_kernel_cuda": 69,
+   "argmax_kernel": 62,
+   "argmax_finalize_kernel": 62,
+   "clamp_position_kernel": 62,
+   "_small_copy_kernel": 62,
+   "DeviceScanInitKernel": 62,
+   "DeviceScanKernel": 62,
+   "create_flashinfer_kv_indices_triton": 62,
+   "get_num_kv_splits_triton": 62,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<int>": 29
+  },
+  "graph_memcpy": 0
+ },
+ "apps_unused": {
+  "replays": 63,
+  "kernels_per_replay": [
+   852
+  ],
+  "step_wall_us": 5473.0732421875,
+  "add_kernel_us_median": 2.176,
+  "eager_per_gap_median": 13.0,
+  "eager_gap_histogram": {
+   "index_elementwise_kernel": 194,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<long>": 76,
+   "unrolled_elementwise_kernel:direct_copy_kernel_cuda": 70,
+   "argmax_kernel": 62,
+   "argmax_finalize_kernel": 62,
+   "clamp_position_kernel": 62,
+   "_small_copy_kernel": 62,
+   "DeviceScanInitKernel": 62,
+   "DeviceScanKernel": 62,
+   "create_flashinfer_kv_indices_triton": 62,
+   "get_num_kv_splits_triton": 62,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<int>": 27
+  },
+  "graph_memcpy": 0
+ },
+ "apps_used": {
+  "replays": 63,
+  "kernels_per_replay": [
+   852
+  ],
+  "step_wall_us": 5495.0263671875,
+  "add_kernel_us_median": 2.688,
+  "eager_per_gap_median": 13.0,
+  "eager_gap_histogram": {
+   "index_elementwise_kernel": 195,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<long>": 80,
+   "unrolled_elementwise_kernel:direct_copy_kernel_cuda": 70,
+   "argmax_kernel": 62,
+   "argmax_finalize_kernel": 62,
+   "clamp_position_kernel": 62,
+   "_small_copy_kernel": 62,
+   "DeviceScanInitKernel": 62,
+   "DeviceScanKernel": 62,
+   "create_flashinfer_kv_indices_triton": 62,
+   "get_num_kv_splits_triton": 62,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<int>": 30
+  },
+  "graph_memcpy": 0
+ },
+ "extra_eager_kernels_vs_no_apps": {
+  "apps_unused": {
+   "unrolled_elementwise_kernel:direct_copy_kernel_cuda": 1
+  },
+  "apps_used": {
+   "index_elementwise_kernel": 1,
+   "unrolled_elementwise_kernel:direct_copy_kernel_cuda": 1,
+   "vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<int>": 1
+  }
+ },
+ "E1": true,
+ "E2": true,
+ "E3": true,
+ "E4_graph": true,
+ "E4_unused_eager_same": true,
+ "E4_used_at_most_2_more": true
+}

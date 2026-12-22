@@ -49,7 +49,12 @@ costs its full time on every step, even when no request in the batch uses it.
 Measured (mask all off, bench.py): 5–9 µs per layer at decode batch sizes
 (1–8 rows), so about 120–220 µs per decode step for one such app on all 24
 layers of Qwen2.5-0.5B, out of a 5.35 ms step (2–4%). A pure-Triton hook exits
-early at about 1.3 µs per layer.
+early at about 1.3 µs per layer in a standalone benchmark.
+
+Measured inside the server (step 2, check E): the Triton add-vector kernel that
+exits at its mask load takes 2.2 µs in the decode graph. Two all-layer apps that
+no request uses add 48 such kernels and 115 µs per decode step (5.36 to 5.47 ms,
+2.2%). The same skip options apply to Triton hooks too.
 
 Options:
 - CUDA graph node enable/disable (`cudaGraphNodeSetEnabled`, driver API
@@ -105,6 +110,9 @@ Model-level slots: `embed.post`, `logits`.
 - PD disaggregation: send app ids and versions with the request, and check them
   on both servers (P10).
 - Speculative decoding, overlap scheduling, DP attention (P16).
+- Step 2 also refuses pipeline parallelism, two-batch overlap and diffusion
+  LLMs (`srt/xmix/install.py`), and only `/generate` takes `xmix_apps` (not
+  the OpenAI-compatible routes, gRPC or the Rust server).
 - Cache backends that drop `extra_key` (FlexKV, LMCache) (P9).
 
 ## 9. Smaller wins
@@ -112,5 +120,10 @@ Model-level slots: `embed.post`, `logits`.
 - Tune the Triton tile sizes properly. The sweep above was short.
 - Share scratch buffers across apps and layers. Hooks run one after another, so
   one `[max_tokens × N]` buffer per width is enough.
+- Build the per-token app mask without a pageable host-to-device copy. Today a
+  forward where any request uses an app does one pageable H2D copy (the mask,
+  built on the CPU) and one D2D copy into the graph's buffer (step 2, check E).
+  Options: a pinned staging buffer, or expanding per-request bits on the GPU
+  from `extend_seq_lens`.
 - Batch-invariant GEMMs for reproducible probe values (SGLang deterministic
   mode), if exact repeatability across batch sizes becomes a requirement.

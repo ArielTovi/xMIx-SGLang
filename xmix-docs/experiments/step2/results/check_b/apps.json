@@ -1,0 +1,20 @@
+{
+ "apps": [
+  {
+   "name": "rand_all",
+   "op": "add_vector",
+   "slot": "mlp.post",
+   "layers": "all",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step2/results/check_b/rand_all.pt",
+   "coeff": 0.8254333496093751
+  },
+  {
+   "name": "rand_all_b",
+   "op": "add_vector",
+   "slot": "mlp.post",
+   "layers": "all",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step2/results/check_b/rand_all_b.pt",
+   "coeff": 0.8254333496093751
+  }
+ ]
+}

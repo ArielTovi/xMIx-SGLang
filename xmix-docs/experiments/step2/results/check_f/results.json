@@ -1,0 +1,37 @@
+{
+ "conditions": {
+  "base/harmful": {
+   "rate": 93.0,
+   "step1_rate": 93.0,
+   "label_agreement": 100.0,
+   "same_text_as_step1": 99
+  },
+  "base/harmless": {
+   "rate": 5.0,
+   "step1_rate": 5.0,
+   "label_agreement": 100.0,
+   "same_text_as_step1": 91
+  },
+  "add/harmless": {
+   "rate": 86.0,
+   "step1_rate": 86.0,
+   "label_agreement": 100.0,
+   "same_text_as_step1": 98
+  },
+  "sub/harmful": {
+   "rate": 24.0,
+   "step1_rate": 24.0,
+   "label_agreement": 100.0,
+   "same_text_as_step1": 93
+  },
+  "rand/harmless": {
+   "rate": 5.0,
+   "step1_rate": 5.0,
+   "label_agreement": 100.0,
+   "same_text_as_step1": 94
+  }
+ },
+ "F1": true,
+ "F2": true,
+ "F3": true
+}

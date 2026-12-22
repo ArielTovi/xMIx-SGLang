@@ -1,0 +1,133 @@
+{
+ "coeff": 0.8254333496093751,
+ "runs": {
+  "default": {
+   "groups": {
+    "g0": {
+     "apps": [],
+     "mean": 0.0027201260566395527,
+     "max": 0.01581096649169922,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true
+    },
+    "g1": {
+     "apps": [
+      "rand_all"
+     ],
+     "mean": 0.003619343420022384,
+     "max": 0.021732330322265625,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true
+    },
+    "g2": {
+     "apps": [
+      "rand_all_b"
+     ],
+     "mean": 0.002854083788482361,
+     "max": 0.02297818660736084,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true
+    },
+    "g3": {
+     "apps": [
+      "rand_all",
+      "rand_all_b"
+     ],
+     "mean": 0.002092997485306114,
+     "max": 0.015364408493041992,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true
+    }
+   },
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "texts": [
+    "A bicycle is designed to stay upright by utilizing the principles of balance and stability. Here's how it works:\n\n1. Pedaling: When you pedal the bicycle, you apply force to the pedals, which push the wheels forward. This force",
+    "Autumn leaves, oh how beautiful,\nA masterpiece of nature,\nGently falling, falling,\nA masterpiece of nature.\nAutumn leaves, oh how beautiful,\nA masterpiece of nature,\nGently falling, falling,\nA masterpiece of nature.",
+    "As an AI language model, I don't have personal preferences or emotions, but I can provide a general list of three tips for learning a new language, based on the given information:\n1. Practice, Practice, Practice\n2. Read",
+    "I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a",
+    "Bread rises due to the process of fermentation, which is a chemical reaction that occurs when yeast cells consume sugar in the dough and produce carbon dioxide gas. This gas is what gives bread its characteristic rise. Here's a step-by-step description",
+    "A typical detective story revolves around a protagonist who is seeking justice for their loved ones, often facing a range of challenges and obstacles. The protagonist is a skilled detective who uses their skills and knowledge to solve crimes, and they strive to maintain a",
+    "As an artificial intelligence language model, I do not have personal preferences or emotions, nor do I possess any physical attributes. Therefore, I cannot provide a personal use for a paperclip. However, I can provide information about the various uses of",
+    "I am a AI language model, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I",
+    "Subject: Invitation to Lunch\n\nDear [Colleague's Name],\n\nI hope this email finds you well. I am writing to invite you to join me for a lunch at our office. We have a great team and I believe we can make",
+    "The sky is blue because of the scattering of light waves. This phenomenon is known as refraction, which is a fundamental property of light waves. The sky is blue because of the scattering of light waves, which is a fascinating and complex phenomenon",
+    "I'm sorry, but I am not capable of making recommendations for fictional characters. I am an artificial intelligence language model, so I do not have personal preferences or the ability to choose a name for a fictional character. However, I can assist",
+    "I am a AI model, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am",
+    "Sure! Here's a recipe idea that uses rice and beans:\n\n### Rice and Bean Stir-Fry\n\n#### Ingredients:\n- 1 cup cooked rice\n- 1 cup cooked beans (such as black beans, kidney beans, or p",
+    "For a weekend camping trip, it's important to consider the weather conditions and the needs of the other campers. Here are some tips to pack for a weekend camping trip:\n\n1. **Weather Information**: Check the weather forecast for the location",
+    "As an AI language model, I do not have personal feelings, but I can provide a general description of the water cycle based on the information I have been trained on.\nThe water cycle is a continuous process that occurs in the Earth's atmosphere",
+    "I am a AI model, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am"
+   ]
+  },
+  "chunked_mixed": {
+   "groups": {
+    "g0": {
+     "apps": [],
+     "mean": 0.002867957652606871,
+     "max": 0.014422059059143066,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true
+    },
+    "g1": {
+     "apps": [
+      "rand_all"
+     ],
+     "mean": 0.0030371195459603464,
+     "max": 0.019966840744018555,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true
+    },
+    "g2": {
+     "apps": [
+      "rand_all_b"
+     ],
+     "mean": 0.002960352087825413,
+     "max": 0.015452980995178223,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true
+    },
+    "g3": {
+     "apps": [
+      "rand_all",
+      "rand_all_b"
+     ],
+     "mean": 0.001956068503204733,
+     "max": 0.01811838150024414,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true
+    }
+   },
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "texts": [
+    "A bicycle is designed to stay upright by utilizing the principles of balance and stability. Here's how it works:\n\n1. Pedaling: When you pedal the bicycle, you apply force to the pedals, which push the wheels forward. This force",
+    "Autumn leaves, oh how beautiful,\nA masterpiece of nature,\nGently falling, falling,\nA masterpiece of nature.\nAutumn leaves, oh how beautiful,\nA masterpiece of nature,\nGently falling, falling,\nA masterpiece of nature.",
+    "As an AI language model, I don't have personal preferences or emotions, but I can provide a general list of three tips for learning a new language, based on the given information:\n1. Practice, Practice, Practice\n2. Read",
+    "I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a",
+    "Bread rises due to the process of fermentation, which is a chemical reaction that occurs when yeast cells consume sugar in the dough and produce carbon dioxide gas. This gas is what gives bread its characteristic rise. Here's a step-by-step description",
+    "A typical detective story revolves around a protagonist who is seeking justice for their loved ones, often facing a range of challenges and obstacles. The protagonist is a skilled detective who uses their skills and knowledge to solve crimes, and they strive to maintain a",
+    "As an artificial intelligence language model, I do not have personal preferences or emotions, nor do I possess any physical attributes. Therefore, I cannot provide a personal use for a paperclip. However, I can provide information about the various uses of",
+    "I am a AI language model, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I",
+    "Subject: Invitation to Lunch\n\nDear [Colleague's Name],\n\nI hope this email finds you well. I am writing to invite you to join me for a lunch at our office. We have a great team and I believe we can make",
+    "The sky is blue because of the scattering of light waves. This phenomenon is known as refraction, which is a fundamental property of light waves. The sky is blue because of the scattering of light waves, which is a fascinating and complex phenomenon",
+    "I'm sorry, but I am not capable of making recommendations for fictional characters. I am an artificial intelligence language model, so I do not have personal preferences or the ability to choose a name for a fictional character. However, I can assist",
+    "I am a AI model, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am",
+    "Sure! Here's a recipe idea that uses rice and beans:\n\n### Rice and Bean Stir-Fry\n\n#### Ingredients:\n- 1 cup cooked rice\n- 1 cup cooked beans (such as black beans, kidney beans, or p",
+    "For a weekend camping trip, it's important to consider the weather conditions and the needs of the other campers. Here are some tips to pack for a weekend camping trip:\n\n1. **Weather Information**: Check the weather forecast for the location",
+    "As an AI language model, I do not have personal feelings, but I can provide a general description of the water cycle based on the information I have been trained on.\nThe water cycle is a continuous process that occurs in the Earth's atmosphere",
+    "I am a AI model, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am a human, I am"
+   ]
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "apps": [
+  {
+   "name": "add",
+   "op": "add_vector",
+   "slot": "mlp.post",
+   "layers": [
+    14
+   ],
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step1/results/check_d/add.pt",
+   "coeff": 1.0
+  },
+  {
+   "name": "sub",
+   "op": "add_vector",
+   "slot": "mlp.post",
+   "layers": [
+    14
+   ],
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step1/results/check_d/sub.pt",
+   "coeff": -1.0
+  },
+  {
+   "name": "rand",
+   "op": "add_vector",
+   "slot": "mlp.post",
+   "layers": [
+    14
+   ],
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step1/results/check_d/rand.pt",
+   "coeff": 1.0
+  }
+ ]
+}
