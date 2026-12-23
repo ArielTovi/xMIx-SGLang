@@ -1,0 +1,147 @@
+{
+ "app1": {
+  "ok": true,
+  "apps": [
+   [
+    "app1",
+    "project_out",
+    "all",
+    null
+   ]
+  ]
+ },
+ "app2": {
+  "ok": true,
+  "apps": [
+   [
+    "app2",
+    "add_vector",
+    [
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "token_cond"
+   ]
+  ]
+ },
+ "app3": {
+  "ok": true,
+  "apps": [
+   [
+    "app3.cond",
+    "cos_sim",
+    [
+     12
+    ],
+    null
+   ],
+   [
+    "app3",
+    "project_out",
+    [
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "cond:app3.cond"
+   ]
+  ]
+ },
+ "app4": {
+  "ok": true,
+  "apps": [
+   [
+    "app4",
+    "linear_probe",
+    [
+     13
+    ],
+    null
+   ]
+  ]
+ },
+ "app6": {
+  "ok": true,
+  "apps": [
+   [
+    "app6",
+    "linear",
+    [
+     13
+    ],
+    null
+   ]
+  ]
+ },
+ "app7": {
+  "ok": true,
+  "apps": [
+   [
+    "app7",
+    "add_vector",
+    [
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30
+    ],
+    null
+   ]
+  ]
+ },
+ "steer": {
+  "ok": true,
+  "apps": [
+   [
+    "steer.cond",
+    "linear_probe",
+    [
+     18
+    ],
+    null
+   ],
+   [
+    "steer",
+    "add_vector",
+    [
+     23,
+     24,
+     25
+    ],
+    "cond:steer.cond"
+   ]
+  ]
+ },
+ "verdict": {
+  "F1": true
+ }
+}

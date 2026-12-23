@@ -1,0 +1,6 @@
+*.trace.json.gz
+*.log
+*.out
+raw_*.json
+# Rebuilt from seeds by check_b.py build.
+*.pt

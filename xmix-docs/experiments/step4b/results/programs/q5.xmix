@@ -1,0 +1,4 @@
+self.truth_probe_weight = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/tensors/probe_w.pt')
+self.truth_probe_bias = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/tensors/probe_b.pt')
+self.truth_probe = LinearProbe(max_tokens = 2048, weights= self.truth_probe_weight, bias = self.truth_probe_bias)
+m.read(self.truth_probe.run).layer("all").submodule("mlp.post")

@@ -1,0 +1,8 @@
+{
+ "compiled": true,
+ "compile_error": null,
+ "server_started": false,
+ "server_error": "server exited, see /home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/check_f_app7/server.log",
+ "refusal_line": "ValueError: app 'app7': no layers [24, 25, 26, 27, 28, 29, 30] in this model",
+ "F1_app7": true
+}

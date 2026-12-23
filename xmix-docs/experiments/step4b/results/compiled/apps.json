@@ -1,0 +1,88 @@
+{
+ "dtype": "float16",
+ "apps": [
+  {
+   "name": "q1",
+   "slot": "mlp.post",
+   "layers": "all",
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/programs/q1.xmix:5",
+   "op": "project_out",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q1.vector.pt"
+  },
+  {
+   "name": "q2.cond",
+   "op": "cos_sim",
+   "slot": "mlp.post",
+   "layers": [
+    12
+   ],
+   "projector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q2.cond.projector.pt",
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/programs/q2.xmix:8"
+  },
+  {
+   "name": "q2",
+   "slot": "mlp.post",
+   "layers": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/programs/q2.xmix:8",
+   "op": "project_out",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q2.vector.pt",
+   "cond": {
+    "probe": "q2.cond",
+    "layer": 12,
+    "cls": 0,
+    "compare": "bigger_than",
+    "threshold": 0.010936282575130463
+   }
+  },
+  {
+   "name": "q3",
+   "slot": "mlp.post",
+   "layers": [
+    13
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/programs/q3.xmix:5",
+   "op": "linear",
+   "weight": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q3.weight.pt",
+   "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q3.bias.pt"
+  },
+  {
+   "name": "q4",
+   "slot": "mlp.post",
+   "layers": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/programs/q4.xmix:18",
+   "op": "add_vector",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q4.vector.pt",
+   "coeff": 1.0,
+   "token_cond": {
+    "token_ids": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q4.token_ids.pt"
+   }
+  },
+  {
+   "name": "q5",
+   "slot": "mlp.post",
+   "layers": "all",
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/programs/q5.xmix:4",
+   "op": "linear_probe",
+   "weights": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q5.weights.pt",
+   "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/compiled/q5.bias.pt"
+  }
+ ]
+}

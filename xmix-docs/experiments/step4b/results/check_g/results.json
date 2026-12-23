@@ -1,0 +1,47 @@
+{
+ "apps_unused": {
+  "replays": 63,
+  "kernels_per_replay": [
+   948
+  ],
+  "step_wall_us": 6007.443359375,
+  "add_kernel_us_median": 2.528,
+  "eager_per_gap_median": 13.0,
+  "graph_memcpy": 0,
+  "step_period_us": 8952.79541015625
+ },
+ "writes_used": {
+  "replays": 63,
+  "kernels_per_replay": [
+   948
+  ],
+  "step_wall_us": 6037.8876953125,
+  "add_kernel_us_median": 2.528,
+  "eager_per_gap_median": 20.0,
+  "graph_memcpy": 0,
+  "step_period_us": 9993.93896484375
+ },
+ "baseline_kernels": 804,
+ "only_insertions_vs_baseline": true,
+ "inserted_groups": [
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | _project_out_masked_kernel",
+   14
+  ],
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | _project_out_masked_kernel | _project_out_masked_kernel | _add_vector_masked_kernel",
+   8
+  ],
+  [
+   "unrolled_elementwise_kernel:direct_copy_kernel_cuda | gemv2T_kernel_val | vectorized_elementwise_kernel | _cos_sim_rows_kernel | dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | _project_out_masked_kernel",
+   1
+  ],
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | _project_out_masked_kernel | gemv2T_kernel_val | splitKreduce_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | _copy_rows_masked_kernel",
+   1
+  ]
+ ],
+ "inserted_kernels": 144,
+ "ratio_replay_used_vs_unused": 1.0050677691184537,
+ "ratio_period_used_vs_unused": 1.1162925663984686
+}

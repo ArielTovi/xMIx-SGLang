@@ -1,0 +1,8 @@
+self.vec_indices = torch.full((2048,),1, dtype=torch.int32, device=self.device)
+self.arbitrary_vector = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/tensors/r2.pt').to(self.model_config.dtype)
+self.steer_refusal_vec = SteeringVectorDotSubtractNormalized(hidden_size = self.model_config.hidden_size, max_tokens = 2048,
+                   steering_vector = self.arbitrary_vector, vec_indices = self.vec_indices, dtype = self.model_config.dtype, device = self.device)
+self.condition_projector = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/tensors/P.pt')
+self.cosine_similarity_instance = CondProjCosSim(condition_projector= self.condition_projector , threshold=0.010936282575130463, max_tokens = 2048)
+
+m.write(self.steer_refusal_vec.run).layer[15:22].submodule("mlp.post").cond(self.cosine_similarity_instance.gates("vec_indices").layer([12]).submodule("mlp.post"))

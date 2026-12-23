@@ -1,0 +1,35 @@
+{
+ "dtype": "float16",
+ "apps": [
+  {
+   "name": "app7",
+   "slot": "mlp.post",
+   "layers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "source": "/home/ariel.tovi/xMIx/vllm/activations_extractor/applications/xmix_examples/app7.xmix:4",
+   "op": "add_vector",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4b/results/check_f_app7/app7.vector.pt",
+   "coeff": 0.5458984375
+  }
+ ]
+}
