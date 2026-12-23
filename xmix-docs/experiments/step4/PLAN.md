@@ -18,8 +18,11 @@ tables must hold one row repeated.
   parser reads, ported from `~/xMIx` commit a129222 into
   `sglang/srt/xmix/dsl/`. The same files are accepted, giving the same IR or
   the same located error. Changes: msgspec structs instead of dataclasses;
-  `norm.pre_attn` is also a submodule (all four of our slots are xMIx's); no
-  "no bridge builder" warning for `biggerThan`, because we provide the bridge.
+  no "no bridge builder" warning for `biggerThan`, because we provide the
+  bridge. The submodules stay xMIx's three (`attention.post`, `mlp.post`,
+  `norm.pre_mlp`); `norm.pre_attn` stays reachable from JSON apps only.
+  (Amended before any run: the first version added `norm.pre_attn` to the
+  language, which would change the language and its error messages.)
   xMIx's `codegen` and `apply` are not ported: slots replace source splicing.
 - **Back end:** `python -m sglang.srt.xmix.compile a.xmix [b.xmix ...]
   --model-path M --dtype D -o DIR`:
