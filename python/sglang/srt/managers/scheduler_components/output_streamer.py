@@ -53,6 +53,7 @@ from sglang.srt.speculative.spec_decoding_metrics import (
 )
 from sglang.srt.speculative.spec_info import SpeculativeAlgorithm
 from sglang.srt.utils.weight_versions import compute_weight_version_spans
+from sglang.srt.xmix.reads import is_read_key
 
 if TYPE_CHECKING:
     from sglang.srt.models.unlimited_ocr_v2_support.scheduler_runtime import (
@@ -371,7 +372,7 @@ class SchedulerOutputStreamer:
 
     def is_request_level_customized_info_key(self, key: str) -> bool:
         """Whether a customized-info value is emitted once rather than token-sliced."""
-        return False
+        return is_read_key(key)
 
     def _maybe_log_time_stats(self, *, req: Req) -> None:
         if (

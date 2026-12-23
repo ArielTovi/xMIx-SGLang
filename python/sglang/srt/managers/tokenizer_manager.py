@@ -264,6 +264,7 @@ from sglang.srt.utils.weight_versions import (
     add_weight_versions_to_meta_info,
     weight_version_spans_to_json,
 )
+from sglang.srt.xmix.reads import is_read_key
 from sglang.srt.xmix.requests import validate_request_apps
 
 asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
@@ -1895,7 +1896,7 @@ class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):
             self._validate_top_logprobs_num(obj)
             self._validate_logprob_start_len(obj)
             self._validate_token_ids_logprob_rows(obj)
-            validate_request_apps(obj.xmix_apps)
+            validate_request_apps(obj.xmix_apps, stream=obj.stream)
             requested_hidden_mode = get_request_return_hidden_states_mode(
                 obj.return_hidden_states
             )
@@ -3980,6 +3981,9 @@ class TokenizerManager(TokenizerControlMixin, TokenizerManagerScoreMixin):
     ) -> None:
         """Accumulate metadata; subclasses may use finish_reason for terminal data."""
         for key, values in customized_info.items():
+            if is_read_key(key) and not values[index]:
+                # Only requests that named the read app get its key.
+                continue
             self._accumulate_request_meta_info(
                 meta_info,
                 state,

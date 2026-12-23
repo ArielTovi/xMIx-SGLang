@@ -470,6 +470,8 @@ class Req(ReqDllmMixin):
         if self.xmix.cache_key is not None:
             # Apps that write change the KV of every later token, so they split the cache.
             extra_key = f"{extra_key or ''}|{self.xmix.cache_key}"
+        # Per read app, the values of each token the model ran, by position.
+        self.xmix_read_rows: dict[str, list] = {name: [] for name in self.xmix.reads}
 
         if bidir_prefix_len >= 0:
             # State KV depends on the whole state block, so states never share radix nodes.
@@ -1176,7 +1178,8 @@ class Req(ReqDllmMixin):
 
         # Disable prefix caching when embed overrides are present: same token IDs
         # with different override vectors must not share cached KV values.
-        if self.positional_embed_overrides is not None:
+        # xMIx read apps need every prompt token run, so they skip the lookup too.
+        if self.positional_embed_overrides is not None or self.xmix.reads:
             token_ids_to_match = array("q")
             key_limit = None
 

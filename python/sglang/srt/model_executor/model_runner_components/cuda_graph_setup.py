@@ -452,15 +452,18 @@ def capture_cuda_graphs(
 
     if get_observability().xmix_apps is not None and not model_runner.is_draft_worker:
         # Before the eager warmup and every capture, so the hooks are in each graph.
-        install_xmix_apps(
+        reads_observer = install_xmix_apps(
             model=model_runner.model,
             config_path=get_observability().xmix_apps,
             device=torch.device(model_runner.device, torch.cuda.current_device()),
+            dtype=model_runner.dtype,
             # The eager runner's token ceiling, which covers every graph's padded rows.
             max_num_tokens=max(
                 model_runner.max_total_num_tokens, max_prefill_buffer_tokens()
             ),
         )
+        if reads_observer is not None:
+            model_runner.forward_observer = reads_observer
 
     model_runner.graph_shared_output = GraphSharedOutput.create_for_model_runner(
         model_runner

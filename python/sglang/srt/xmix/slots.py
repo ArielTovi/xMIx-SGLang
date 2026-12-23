@@ -24,6 +24,9 @@ SLOT_NAMES = ("norm.pre_attn", "attention.post", "norm.pre_mlp", "mlp.post")
 
 
 class XmixHook(Protocol):
+    # False for a read: it returns its input unchanged.
+    writes: bool
+
     def __call__(
         self, hidden_states: torch.Tensor, forward_batch: ForwardBatch
     ) -> torch.Tensor: ...
@@ -40,6 +43,14 @@ class XmixLayerSlots(nn.Module):
         super().__init__()
         self.layer_id = layer_id
         self.hooks: dict[str, list[XmixHook]] = {name: [] for name in SLOT_NAMES}
+
+    def add(self, slot: str, hook: XmixHook) -> None:
+        hooks = self.hooks[slot]
+        if hook.writes:
+            hooks.append(hook)
+        else:
+            # Reads see the slot's value before any write in the same slot.
+            hooks.insert(sum(not h.writes for h in hooks), hook)
 
     def run(
         self, slot: str, hidden_states: torch.Tensor, forward_batch: ForwardBatch

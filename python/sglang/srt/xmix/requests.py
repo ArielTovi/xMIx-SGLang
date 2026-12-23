@@ -9,7 +9,7 @@ import msgspec
 import torch
 
 from sglang.srt.runtime_context import get_observability
-from sglang.srt.xmix.config import WRITE_OPS, app_digest, load_xmix_apps
+from sglang.srt.xmix.config import app_digest, is_write, load_xmix_apps
 
 if TYPE_CHECKING:
     from sglang.srt.managers.req import Req
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
 class _AppEntry(msgspec.Struct, frozen=True):
     bit: int
+    writes: bool
     # None for an app that writes nothing, so it does not split the prefix cache.
     cache_tag: Optional[str]
 
@@ -28,9 +29,8 @@ def _entries(config_path: str) -> dict[str, _AppEntry]:
     return {
         spec.name: _AppEntry(
             bit=i,
-            cache_tag=(
-                f"{spec.name}:{app_digest(spec)}" if spec.op in WRITE_OPS else None
-            ),
+            writes=is_write(spec),
+            cache_tag=f"{spec.name}:{app_digest(spec)}" if is_write(spec) else None,
         )
         for i, spec in enumerate(config.apps)
     }
@@ -41,7 +41,7 @@ def _apps() -> dict[str, _AppEntry]:
     return {} if path is None else _entries(path)
 
 
-def validate_request_apps(names: Optional[Sequence[str]]) -> None:
+def validate_request_apps(names: Optional[Sequence[str]], *, stream: bool) -> None:
     if not names:
         return
     apps = _apps()
@@ -54,13 +54,19 @@ def validate_request_apps(names: Optional[Sequence[str]]) -> None:
         raise ValueError(
             f"Unknown xMIx apps {unknown}; this server has {sorted(apps)}."
         )
+    reads = sorted(n for n in set(names) if not apps[n].writes)
+    if stream and reads:
+        # Read values are attached when the request finishes, which a stream never waits for.
+        raise ValueError(f"xMIx read apps {reads} do not support streaming yet.")
 
 
 class RequestApps(msgspec.Struct, frozen=True):
-    # Bit i set means the app with bit i runs on every token of the request.
+    # Bit i set means the write app with bit i runs on every token of the request.
     mask: int
     # Appended to the request's radix-cache extra_key; None when no app writes.
     cache_key: Optional[str]
+    # Read apps whose values the request gets back, in file order.
+    reads: tuple[str, ...] = ()
 
 
 NO_APPS = RequestApps(mask=0, cache_key=None)
@@ -70,14 +76,16 @@ def resolve_request_apps(names: Optional[Sequence[str]]) -> RequestApps:
     if not names:
         return NO_APPS
     apps = _apps()
-    picked = sorted({apps[n] for n in names}, key=lambda e: e.bit)
+    picked = sorted({(apps[n].bit, n) for n in names})
     mask = 0
-    for e in picked:
-        mask |= 1 << e.bit
-    tags = [e.cache_tag for e in picked if e.cache_tag is not None]
+    for bit, n in picked:
+        if apps[n].writes:
+            mask |= 1 << bit
+    tags = [apps[n].cache_tag for _, n in picked if apps[n].writes]
     return RequestApps(
         mask=_to_int64(mask),
         cache_key=("xmix=" + ",".join(tags)) if tags else None,
+        reads=tuple(n for _, n in picked if not apps[n].writes),
     )
 
 

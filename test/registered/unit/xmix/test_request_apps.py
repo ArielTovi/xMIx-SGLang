@@ -9,6 +9,7 @@ import torch
 from sglang.srt.model_executor.forward_mode import ForwardMode
 from sglang.srt.runtime_context import get_context
 from sglang.srt.xmix import requests as xmix_requests
+from sglang.srt.xmix.reads import XmixReadsObserver, is_read_key
 from sglang.srt.xmix.requests import (
     NO_APPS,
     RequestApps,
@@ -16,10 +17,11 @@ from sglang.srt.xmix.requests import (
     resolve_request_apps,
     validate_request_apps,
 )
+from sglang.srt.xmix.slots import XmixLayerSlots
 from sglang.test.ci.ci_register import register_cpu_ci
 from sglang.test.test_utils import CustomTestCase
 
-register_cpu_ci(est_time=3, suite="base-a-test-cpu")
+register_cpu_ci(est_time=4, suite="base-a-test-cpu")
 
 
 def _req(mask):
@@ -71,6 +73,18 @@ class TestResolveRequestApps(CustomTestCase):
                     "vector": path,
                 }
             )
+        probe = os.path.join(self.dir.name, "p.pt")
+        torch.save(torch.ones(1, 4), probe)
+        apps.append(
+            {
+                "name": "p",
+                "op": "linear_probe",
+                "slot": "mlp.post",
+                "layers": "all",
+                "weights": probe,
+                "bias": probe,
+            }
+        )
         self.config = os.path.join(self.dir.name, "apps.json")
         with open(self.config, "w") as f:
             json.dump({"apps": apps}, f)
@@ -96,7 +110,21 @@ class TestResolveRequestApps(CustomTestCase):
         self.assertEqual(resolve_request_apps([]), NO_APPS)
         self.assertEqual(resolve_request_apps(None), NO_APPS)
         with self.assertRaisesRegex(ValueError, "nope"):
-            validate_request_apps(["a", "nope"])
+            validate_request_apps(["a", "nope"], stream=False)
+
+    def test_read_apps_stay_out_of_the_mask_and_the_cache_key(self):
+        """A read leaves the KV unchanged, so it must not split the prefix cache
+        or set a mask bit; the request still learns which values to collect."""
+        a, ap = resolve_request_apps(["a"]), resolve_request_apps(["p", "a"])
+        self.assertEqual((ap.mask, ap.cache_key), (a.mask, a.cache_key))
+        self.assertEqual(ap.reads, ("p",))
+        self.assertEqual(a.reads, ())
+        p = resolve_request_apps(["p"])
+        self.assertEqual((p.mask, p.cache_key, p.reads), (0, None, ("p",)))
+        # Read values arrive when the request finishes, which a stream never waits for.
+        with self.assertRaisesRegex(ValueError, "streaming"):
+            validate_request_apps(["a", "p"], stream=True)
+        validate_request_apps(["a"], stream=True)
 
     def test_a_new_vector_under_the_same_name_gets_a_new_cache_key(self):
         """Cached KV written by an app must not be reused after its vector changes,
@@ -105,6 +133,126 @@ class TestResolveRequestApps(CustomTestCase):
         torch.save(torch.full((4,), 7.0), os.path.join(self.dir.name, "a.pt"))
         xmix_requests._entries.cache_clear()
         self.assertNotEqual(resolve_request_apps(["a"]).cache_key, before)
+
+
+class _Req(SimpleNamespace):
+    def finished(self):
+        return self.done
+
+
+def _reading_req(rid, reads, prompt_len, output_len, done=False):
+    return _Req(
+        rid=rid,
+        xmix=RequestApps(mask=0, cache_key=None, reads=reads),
+        xmix_read_rows={name: [] for name in reads},
+        customized_info=None,
+        origin_input_ids=[0] * prompt_len,
+        output_ids=[0] * output_len,
+        finished_len=None,
+        done=done,
+    )
+
+
+def _run(observer, reqs, forward_batch):
+    # The scheduler's copy is a host copy here: the buffers are already on the CPU.
+    device = observer.after_forward(
+        SimpleNamespace(reqs=reqs), forward_batch, None, can_run_graph=False
+    )
+    if device is not None:
+        device.copy_to_host(lambda t: t.clone()).consume(None, [None] * len(reqs))
+    return device
+
+
+class TestReadRouting(CustomTestCase):
+    def setUp(self):
+        super().setUp()
+        # One app on 2 layers, 1 class; row r of layer l holds 100 * l + r.
+        rows = torch.arange(8, dtype=torch.float32)
+        self.buffer = torch.stack([rows, 100 + rows])[:, :, None]
+        self.observer = XmixReadsObserver({"p": self.buffer})
+
+    def test_each_request_gets_only_its_own_rows_by_position(self):
+        """Probes run on every row, so the buffer holds other requests' values:
+        a request must get exactly its rows, at its token positions, across
+        chunked extends, mixed batches and decode, and only when it asked."""
+        a, plain, b = (
+            _reading_req("a", ("p",), 5, 0),
+            _reading_req("x", (), 2, 0),
+            _reading_req("b", ("p",), 2, 0),
+        )
+        # Chunk 1 of a (positions 0-2), all of plain, all of b.
+        _run(
+            self.observer,
+            [a, plain, b],
+            SimpleNamespace(
+                forward_mode=ForwardMode.EXTEND,
+                extend_prefix_lens_cpu=[0, 0, 0],
+                extend_seq_lens_cpu=[3, 2, 2],
+            ),
+        )
+        # Mixed: chunk 2 of a (positions 3-4) with b decoding position 2.
+        b.output_ids = [0]
+        _run(
+            self.observer,
+            [a, b],
+            SimpleNamespace(
+                forward_mode=ForwardMode.MIXED,
+                extend_prefix_lens_cpu=[3, 2],
+                extend_seq_lens_cpu=[2, 1],
+            ),
+        )
+        # Decode: seq_lens counts the token being run, at position seq_len - 1.
+        a.output_ids, b.output_ids = [0], [0, 0]
+        b.done = True
+        _run(
+            self.observer,
+            [a, b],
+            SimpleNamespace(
+                forward_mode=ForwardMode.DECODE, seq_lens_cpu=torch.tensor([6, 4])
+            ),
+        )
+        self.assertEqual([t[0][0] for t in a.xmix_read_rows["p"]], [0, 1, 2, 0, 1, 0])
+        self.assertEqual([t[0][0] for t in b.xmix_read_rows["p"]], [5, 6, 2, 1])
+        self.assertIsNone(plain.customized_info)
+        self.assertIsNone(a.customized_info)
+        # b finished with 2 outputs: 2 + 2 - 1 tokens ran, [layer][token][class].
+        self.assertEqual(
+            b.customized_info["xmix_read:p"], [[[5], [6], [2]], [[105], [106], [102]]]
+        )
+        self.assertTrue(is_read_key("xmix_read:p"))
+
+    def test_a_retracted_request_overwrites_its_rows(self):
+        """After retraction a request runs its tokens again from position 0;
+        its stored values must be replaced, not appended."""
+        a = _reading_req("a", ("p",), 3, 0)
+        for start in (0, 0):
+            _run(
+                self.observer,
+                [a],
+                SimpleNamespace(
+                    forward_mode=ForwardMode.EXTEND,
+                    extend_prefix_lens_cpu=[start],
+                    extend_seq_lens_cpu=[3],
+                ),
+            )
+        self.assertEqual(len(a.xmix_read_rows["p"]), 3)
+
+    def test_batches_without_reads_cost_nothing(self):
+        plain = _reading_req("x", (), 2, 0)
+        self.assertIsNone(
+            _run(self.observer, [plain], SimpleNamespace(forward_mode=None))
+        )
+
+
+class TestSlotOrder(CustomTestCase):
+    def test_reads_run_before_writes_in_a_slot(self):
+        """A read must see the slot's value before any write at the same slot,
+        whatever order the apps file lists them in."""
+        slots = XmixLayerSlots(0)
+        w1, r1, w2, r2 = (SimpleNamespace(writes=w) for w in (True, False, True, False))
+        for hook in (w1, r1, w2, r2):
+            slots.add("attention.post", hook)
+        self.assertEqual(slots.hooks["attention.post"], [r1, r2, w1, w2])
 
 
 if __name__ == "__main__":
