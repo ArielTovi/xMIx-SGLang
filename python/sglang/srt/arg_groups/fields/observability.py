@@ -239,5 +239,7 @@ class Observability(msgspec.Struct):
         "The path of a JSON file of xMIx interpretability apps to install into the "
         "model's hook slots before CUDA-graph capture. A request runs the apps it "
         "names in its `xmix_apps` field, and none without it. A read app's values "
-        "come back in the finished response's `meta_info`, under `xmix_read:<app>`.",
+        "come back in the finished response's `meta_info`, under `xmix_read:<app>`. "
+        "`python -m sglang.srt.xmix.compile` writes such a file from xMIx `.xmix` "
+        "programs.",
     ] = None

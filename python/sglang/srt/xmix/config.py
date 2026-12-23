@@ -13,10 +13,18 @@ MAX_APPS = 64
 _NAME = re.compile(r"[A-Za-z0-9_.-]+")
 
 
-class _AppSpec(msgspec.Struct, frozen=True, forbid_unknown_fields=True, tag_field="op"):
+class _AppSpec(
+    msgspec.Struct,
+    frozen=True,
+    forbid_unknown_fields=True,
+    tag_field="op",
+    kw_only=True,
+):
     name: str
     slot: str
     layers: Union[list[int], Literal["all"]]
+    # Where the app came from, e.g. the .xmix file and line it was compiled from.
+    source: Optional[str] = None
 
 
 class CondSpec(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
@@ -60,6 +68,8 @@ def is_write(spec: XmixAppSpec) -> bool:
 
 class XmixAppsConfig(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
     apps: list[XmixAppSpec]
+    # The serving dtype a compiled file was made for; its tensors were rounded to it.
+    dtype: Optional[Literal["float16", "bfloat16", "float32"]] = None
 
 
 def load_xmix_apps(path: str) -> XmixAppsConfig:

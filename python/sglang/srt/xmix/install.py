@@ -43,6 +43,11 @@ def install_xmix_apps(
         raise RuntimeError("xMIx apps are already installed in this model")
     mask = token_mask_of(model).allocate(max_num_tokens=max_num_tokens, device=device)
     config = load_xmix_apps(config_path)
+    if config.dtype is not None and config.dtype != str(dtype).removeprefix("torch."):
+        raise ValueError(
+            f"{config_path} was compiled for {config.dtype}, but the model runs in "
+            f"{str(dtype).removeprefix('torch.')}; compile it again with --dtype"
+        )
     layers = {
         spec.name: _layer_ids(spec=spec, model_layers=sorted(slots))
         for spec in config.apps
