@@ -1,0 +1,25 @@
+{
+ "prompt_tokens": 433,
+ "cached_tokens": [
+  0,
+  432,
+  0,
+  0
+ ],
+ "texts": [
+  "A quiet morning in a small town is",
+  "A quiet morning in a small town is",
+  "A quiet morning in a small town is",
+  "A quiet morning in a small town might"
+ ],
+ "warm_vs_cold_logprob_max": 0.003359198570251465,
+ "C1": true,
+ "C2": true,
+ "C3": true,
+ "C4": true,
+ "stream_status": 200,
+ "stream_text": "A quiet morning in a small town is",
+ "stream_head": "data: {\"text\":\"A\",\"output_ids\":[32],\"meta_info\":{\"id\":\"d78c5cc9b0944424816fe0fe2e3cedfa\",\"finish_reason\":null,\"prompt_tokens\":433,\"weight_version\":\"default\",\"num_retractions\":0,\"reasoning_tokens\":0,\"completion_tokens\":1,\"cached_tokens\":432,\"cached_tokens_details\":{\"device\":432,\"host\":0},\"dp_rank\":nu",
+ "C5": true,
+ "C": true
+}

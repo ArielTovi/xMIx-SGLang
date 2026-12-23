@@ -1,0 +1,113 @@
+{
+ "threshold": 0.25704994797706604,
+ "default": {
+  "groups": {
+   "g0:probe_b": {
+    "mean": 0.0008041308610700071,
+    "max": 0.03477984666824341,
+    "values": 30264
+   },
+   "g1:probe_b": {
+    "mean": 0.0008324691443704069,
+    "max": 0.1769169121980667,
+    "values": 30264
+   },
+   "g2:probe_a": {
+    "mean": 0.0010551420273259282,
+    "max": 0.009001612663269043,
+    "values": 7566
+   },
+   "g2:probe_b": {
+    "mean": 0.0008116623503156006,
+    "max": 0.02210468053817749,
+    "values": 30264
+   },
+   "g3:probe_b": {
+    "mean": 0.0007825752254575491,
+    "max": 0.027367234230041504,
+    "values": 30264
+   }
+  },
+  "gate_on_fraction": 0.4456780254840851,
+  "requests_with_both": 24,
+  "tokens_near_threshold": 13,
+  "gate_disagreements_outside_margin": 0,
+  "b5_failed_requests": [
+   {
+    "prompt": 12,
+    "ok": false,
+    "mean": 0.001294390414841473,
+    "max": 0.1769169121980667,
+    "first_bad_token": 34,
+    "near_threshold_at_or_before": true
+   }
+  ],
+  "effect_mean_vs": {
+   "never": 0.04574955254793167,
+   "always": 0.060150474309921265
+  },
+  "verdict": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true,
+   "B6": true
+  }
+ },
+ "chunked_mixed": {
+  "groups": {
+   "g0:probe_b": {
+    "mean": 0.000793837767560035,
+    "max": 0.027322471141815186,
+    "values": 30264
+   },
+   "g1:probe_b": {
+    "mean": 0.0008556484244763851,
+    "max": 0.2377447783946991,
+    "values": 30264
+   },
+   "g2:probe_a": {
+    "mean": 0.0011700422037392855,
+    "max": 0.014647036790847778,
+    "values": 7566
+   },
+   "g2:probe_b": {
+    "mean": 0.0008171579102054238,
+    "max": 0.021743834018707275,
+    "values": 30264
+   },
+   "g3:probe_b": {
+    "mean": 0.000806380994617939,
+    "max": 0.03034093976020813,
+    "values": 30264
+   }
+  },
+  "gate_on_fraction": 0.4456780254840851,
+  "requests_with_both": 24,
+  "tokens_near_threshold": 13,
+  "gate_disagreements_outside_margin": 0,
+  "b5_failed_requests": [
+   {
+    "prompt": 13,
+    "ok": false,
+    "mean": 0.0017238708678632975,
+    "max": 0.2377447783946991,
+    "first_bad_token": 48,
+    "near_threshold_at_or_before": true
+   }
+  ],
+  "effect_mean_vs": {
+   "never": 0.045810431241989136,
+   "always": 0.05987522006034851
+  },
+  "verdict": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true,
+   "B6": true
+  }
+ }
+}

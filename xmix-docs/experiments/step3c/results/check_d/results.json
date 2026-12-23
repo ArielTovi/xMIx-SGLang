@@ -1,0 +1,53 @@
+{
+ "apps_unused": {
+  "replays": 63,
+  "kernels_per_replay": [
+   921
+  ],
+  "step_wall_us": 5834.90234375,
+  "add_kernel_us_median": 2.432,
+  "eager_per_gap_median": 13.0,
+  "graph_memcpy": 0,
+  "step_period_us": 8827.85693359375
+ },
+ "steer_if_used": {
+  "replays": 63,
+  "kernels_per_replay": [
+   921
+  ],
+  "step_wall_us": 5829.5576171875,
+  "add_kernel_us_median": 2.812,
+  "eager_per_gap_median": 13.0,
+  "graph_memcpy": 0,
+  "step_period_us": 9353.484375
+ },
+ "expected_kernels": 921,
+ "inserted_groups": [
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel",
+   22
+  ],
+  [
+   "_add_vector_masked_kernel",
+   8
+  ],
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | unrolled_elementwise_kernel:direct_copy_kernel_cuda | vectorized_elementwise_kernel:pow_tensor_scalar_kernel_impl | reduce_kernel:MeanOps | vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<float> | vectorized_elementwise_kernel:rsqrt_kernel_cuda | elementwise_kernel:MulFunctor<float> | unrolled_elementwise_kernel:direct_copy_kernel_cuda | vectorized_elementwise_kernel:MulFunctor<float> | vectorized_elementwise_kernel:float16_copy_kernel_cuda | memcpy32_post | gemv2T_kernel_val | fused_rope_kernel | store_kvcache_kernel | _fwd_grouped_kernel_stage1 | _fwd_kernel_stage2 | gemv2T_kernel_val | splitKreduce_kernel | dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | unrolled_elementwise_kernel:direct_copy_kernel_cuda | vectorized_elementwise_kernel:pow_tensor_scalar_kernel_impl | reduce_kernel:MeanOps | vectorized_elementwise_kernel:CUDAFunctorOnSelf_add<float> | vectorized_elementwise_kernel:rsqrt_kernel_cuda | elementwise_kernel:MulFunctor<float> | unrolled_elementwise_kernel:direct_copy_kernel_cuda | vectorized_elementwise_kernel:MulFunctor<float> | vectorized_elementwise_kernel:float16_copy_kernel_cuda | memcpy32_post | gemv2T_kernel_val | act_and_mul_kernel | gemv2T_kernel_val | splitKreduce_kernel | dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel",
+   1
+  ],
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | _add_vector_masked_kernel",
+   1
+  ],
+  [
+   "dot_kernel | reduce_1Block_kernel",
+   1
+  ]
+ ],
+ "adds_inserted": 9,
+ "probe_kernels_inserted": 139,
+ "D1": false,
+ "D2_ratio_replay": 0.999084007538151,
+ "D2_ratio_period": 1.0595419075501795,
+ "D2": true
+}

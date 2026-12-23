@@ -1,0 +1,38 @@
+{
+ "threshold": 0.25704994797706604,
+ "requests": [
+  {
+   "run": "default",
+   "prompt": 12,
+   "first_bad_token": 34,
+   "near_threshold_tokens": [
+    34
+   ],
+   "reference": [
+    0.25704994797706604
+   ],
+   "sglang_g2": [
+    0.258056640625
+   ],
+   "g1_tokens_equal_g2": true
+  },
+  {
+   "run": "chunked_mixed",
+   "prompt": 13,
+   "first_bad_token": 48,
+   "near_threshold_tokens": [
+    31,
+    48
+   ],
+   "reference": [
+    0.24929910898208618,
+    0.2554088532924652
+   ],
+   "sglang_g2": [
+    0.248291015625,
+    0.258056640625
+   ],
+   "g1_tokens_equal_g2": true
+  }
+ ]
+}

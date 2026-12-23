@@ -89,9 +89,17 @@ for attention scores, so a cache hit still returns full results.
 
 ## 4. Conditional-app state on radix nodes (P3)
 
+Step 3c's conditions (a probe value against a threshold, as xMIx's
+`biggerThan`) keep no state across tokens, so conditional writes use prefix
+hits as they are. This section is only for a future condition that builds up
+over tokens.
+
 Checkpoint per-request condition state on radix nodes, the same way SGLang
-checkpoints Mamba recurrent state (hybrid-cache checkpoints). Then conditional
-apps can use prefix hits.
+checkpoints Mamba recurrent state (hybrid-cache checkpoints). Then such
+conditional apps can use prefix hits.
+
+Other xMIx condition kinds not ported yet: `EOLTokenDetector` (token ids, at
+model scope) and `CondProjCosSim` (gates `vec_indices`, so after step 4).
 
 ## 5. Smaller cache key (P15)
 

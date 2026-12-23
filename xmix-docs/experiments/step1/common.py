@@ -1,4 +1,7 @@
-"""Shared helpers for the step-1 checks (see PLAN.md). GPU 2 only."""
+"""Shared helpers for the step-1 checks (see PLAN.md).
+
+GPU 2 and port 30010 unless XMIX_CHECK_GPU / XMIX_CHECK_PORT say otherwise.
+"""
 
 import contextlib
 import json
@@ -11,7 +14,8 @@ import urllib.request
 import torch
 
 MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-PORT = 30010
+PORT = int(os.environ.get("XMIX_CHECK_PORT", "30010"))
+GPU = os.environ.get("XMIX_CHECK_GPU", "2")
 SERVE = os.path.expanduser("~/sglang-volta-compat/serve-volta.sh")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -59,8 +63,8 @@ def post(path, body, *, key=None):
 
 @contextlib.contextmanager
 def server(*, apps_json, log_path, extra=(), env_extra=None):
-    """Run serve-volta.sh on GPU 2, optionally with --xmix-apps, until the block exits."""
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES="2", HF_HUB_OFFLINE="1", **(env_extra or {}))
+    """Run serve-volta.sh on GPU, optionally with --xmix-apps, until the block exits."""
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=GPU, HF_HUB_OFFLINE="1", **(env_extra or {}))
     cmd = [SERVE, "--model-path", MODEL, "--host", "127.0.0.1", "--port", str(PORT)]
     if apps_json is not None:
         cmd += ["--xmix-apps", apps_json]

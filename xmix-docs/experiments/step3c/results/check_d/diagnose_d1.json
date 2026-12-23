@@ -1,0 +1,24 @@
+{
+ "dot_kernel_in_baseline": 0,
+ "_add_in_baseline": 0,
+ "apps_unused": {
+  "replays": 63,
+  "all_equal_baseline_after_removal": true,
+  "probe_groups": [
+   27
+  ],
+  "adds": [
+   9
+  ]
+ },
+ "steer_if_used": {
+  "replays": 63,
+  "all_equal_baseline_after_removal": true,
+  "probe_groups": [
+   27
+  ],
+  "adds": [
+   9
+  ]
+ }
+}

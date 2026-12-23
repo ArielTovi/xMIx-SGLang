@@ -1,0 +1,92 @@
+{
+ "apps": [
+  {
+   "name": "bad",
+   "op": "add_vector",
+   "slot": "attention.post",
+   "layers": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_attention_post.pt",
+   "coeff": 1.6107360124588013,
+   "cond": {
+    "probe": "steer_always",
+    "layer": 14,
+    "cls": 0,
+    "compare": "bigger_than",
+    "threshold": 0.25704994797706604
+   }
+  },
+  {
+   "name": "steer_always",
+   "op": "add_vector",
+   "slot": "attention.post",
+   "layers": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_attention_post.pt",
+   "coeff": 1.6107360124588013
+  },
+  {
+   "name": "probe_a",
+   "op": "linear_probe",
+   "slot": "attention.post",
+   "layers": [
+    2,
+    14,
+    22
+   ],
+   "weights": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3c/results/apps/probe_a_w.pt",
+   "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3c/results/apps/probe_a_b.pt"
+  },
+  {
+   "name": "probe_b",
+   "op": "linear_probe",
+   "slot": "mlp.post",
+   "layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "weights": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3c/results/apps/probe_b_w.pt",
+   "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3c/results/apps/probe_b_b.pt"
+  }
+ ]
+}

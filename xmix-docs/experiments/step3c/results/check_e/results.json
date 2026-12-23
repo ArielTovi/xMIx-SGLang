@@ -1,0 +1,34 @@
+{
+ "E1": {
+  "served": false,
+  "exited": true,
+  "error_lines": [
+   "ValueError: app 'bad': cond layer 13 is not one of 'probe_a''s layers [2, 14, 22]"
+  ],
+  "pass": true
+ },
+ "E2": {
+  "served": false,
+  "exited": true,
+  "error_lines": [
+   "ValueError: app 'bad': cond cls 2, but 'probe_a' has 2 classes"
+  ],
+  "pass": true
+ },
+ "E3": {
+  "served": false,
+  "exited": true,
+  "error_lines": [
+   "ValueError: app 'bad': its probe 'probe_a' at layer 14 attention.post must run before the write's first layer 10 attention.post"
+  ],
+  "pass": true
+ },
+ "E4": {
+  "served": false,
+  "exited": true,
+  "error_lines": [
+   "ValueError: app 'bad': cond app 'steer_always' is not a linear_probe"
+  ],
+  "pass": true
+ }
+}
