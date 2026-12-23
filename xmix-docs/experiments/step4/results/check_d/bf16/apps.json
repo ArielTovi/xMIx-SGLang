@@ -1,0 +1,23 @@
+{
+ "dtype": "bfloat16",
+ "apps": [
+  {
+   "name": "p3",
+   "slot": "norm.pre_mlp",
+   "layers": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/programs/p3.xmix:4",
+   "op": "add_vector",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/check_d/bf16/p3.vector.pt",
+   "coeff": 1.5
+  }
+ ]
+}

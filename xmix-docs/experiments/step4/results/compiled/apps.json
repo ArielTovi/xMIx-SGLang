@@ -1,0 +1,87 @@
+{
+ "dtype": "float16",
+ "apps": [
+  {
+   "name": "p1.cond",
+   "op": "linear_probe",
+   "slot": "attention.post",
+   "layers": [
+    14
+   ],
+   "weights": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p1.cond.weights.pt",
+   "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p1.cond.bias.pt",
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/programs/p1.xmix:6"
+  },
+  {
+   "name": "p1",
+   "slot": "attention.post",
+   "layers": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/programs/p1.xmix:6",
+   "op": "add_vector",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p1.vector.pt",
+   "coeff": 1.0,
+   "cond": {
+    "probe": "p1.cond",
+    "layer": 14,
+    "cls": 0,
+    "compare": "bigger_than",
+    "threshold": 0.25704994797706604
+   }
+  },
+  {
+   "name": "p2",
+   "slot": "mlp.post",
+   "layers": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/programs/p2.xmix:12",
+   "op": "add_vector",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p2.vector.pt",
+   "coeff": 1.0
+  },
+  {
+   "name": "p3",
+   "slot": "norm.pre_mlp",
+   "layers": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/programs/p3.xmix:4",
+   "op": "add_vector",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p3.vector.pt",
+   "coeff": 1.5
+  },
+  {
+   "name": "p4",
+   "slot": "mlp.post",
+   "layers": "all",
+   "source": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/programs/p4.xmix:4",
+   "op": "linear_probe",
+   "weights": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p4.weights.pt",
+   "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/compiled/p4.bias.pt"
+  }
+ ]
+}

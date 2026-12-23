@@ -1,0 +1,6 @@
+#model: qwen
+arg1 = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/tensors/lib.pt')
+cond_arg1 = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/tensors/cond_w.pt')
+_cond_bias = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/tensors/cond_b.pt')
+cond_arg2 = 0.25704994797706604
+m.write(SteeringVector(arg1).run).layers([15, 16, 17, 18, 19, 20, 21, 22, 23]).submodule("attention.post").cond(LinearProbe.biggerThan(cond_arg1,cond_arg2).layer([14]).submodule("attention.post"))

@@ -1,0 +1,4 @@
+self.r_7 = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/tensors/v1.pt')
+self.scalar_7 = torch.tensor([1.5],dtype=self.model_config.dtype)
+self.kl_than_steer = SteeringVectorScaledAdder(r=self.r_7,coeff=self.scalar_7,max_tokens=2048)
+m.write(self.kl_than_steer.run).layer[5:12].submodule("norm.pre_mlp")

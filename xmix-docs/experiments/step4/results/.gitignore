@@ -1,0 +1,5 @@
+*.trace.json.gz
+*.log
+*.out
+raw_*.json
+E*.result.json

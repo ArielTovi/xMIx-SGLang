@@ -1,0 +1,12 @@
+#model: qwen
+MAX_VECS=3
+lib = torch.load('/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/tensors/lib.pt').to(self.model_config.dtype)
+scales = torch.tensor([2.0, -3.0, 9.0],dtype=self.model_config.dtype)
+self.scales_across_all_tokens = scales.repeat(2048,1)
+steering_vec_indices = torch.tensor([2, 0, 1],dtype=torch.int32)
+self.indices_across_all_tokens = steering_vec_indices.repeat(2048,1)
+self.num_of_vecs_across_all_tokens = torch.full((2048,), 2, dtype=torch.int32)
+self.steer_instance = SteeringVectorAdder(r = lib, scales=self.scales_across_all_tokens,
+                                          vec_indices=  self.indices_across_all_tokens,
+                                          n_vecs_per_token=self.num_of_vecs_across_all_tokens)
+m.write(self.steer_instance.run).layer[15:22].submodule("mlp.post")

@@ -1,0 +1,33 @@
+{
+ "adder_n<=2": {
+  "op": "SteeringVectorAdder, 1-2 vectors",
+  "cases": 12,
+  "max_ulp": 0,
+  "bit_identical_cases": 12,
+  "elements_off_by_1ulp": 0
+ },
+ "adder_n>=3": {
+  "op": "SteeringVectorAdder, 3-4 vectors",
+  "cases": 12,
+  "max_ulp": 2,
+  "bit_identical_cases": 10,
+  "elements_off_by_1ulp": 4
+ },
+ "scaled": {
+  "op": "SteeringVectorScaledAdder",
+  "cases": 18,
+  "max_ulp": 0,
+  "bit_identical_cases": 18,
+  "elements_off_by_1ulp": 0
+ },
+ "probe": {
+  "op": "LinearProbe",
+  "cases": 12,
+  "max_ulp": 0,
+  "bit_identical_cases": 12,
+  "elements_off_by_1ulp": 0
+ },
+ "C1": false,
+ "C2": true,
+ "C3": true
+}

@@ -1,0 +1,83 @@
+{
+ "examples": {
+  "app1.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  },
+  "app2.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  },
+  "app3.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  },
+  "app4.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  },
+  "app6.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  },
+  "app7.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  },
+  "steer.xmix": {
+   "equal": true,
+   "theirs_error": null,
+   "ours_error": null
+  }
+ },
+ "broken": {
+  "unknown_op": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/unknown_op.xmix:1:9: unknown op 'SteerVector'  (valid: LinearProbe, SteeringLinear, SteeringVector, SteeringVectorAdder, SteeringVectorDotSubtractNormalized, SteeringVectorScaledAdder)",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/unknown_op.xmix:1:9: unknown op 'SteerVector'  (valid: LinearProbe, SteeringLinear, SteeringVector, SteeringVectorAdder, SteeringVectorDotSubtractNormalized, SteeringVectorScaledAdder)"
+  },
+  "unknown_submodule": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/unknown_submodule.xmix:1:1: unknown submodule 'attention.pre'  (valid: attention.post, mlp.post, norm.pre_mlp)",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/unknown_submodule.xmix:1:1: unknown submodule 'attention.pre'  (valid: attention.post, mlp.post, norm.pre_mlp)"
+  },
+  "literal_argument": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/literal_argument.xmix:1:24: SteeringVector argument must be a registry symbol name, not a literal",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/literal_argument.xmix:1:24: SteeringVector argument must be a registry symbol name, not a literal"
+  },
+  "missing_layers": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/missing_layers.xmix:1:1: statement missing .layers([...])",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/missing_layers.xmix:1:1: statement missing .layers([...])"
+  },
+  "missing_submodule": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/missing_submodule.xmix:1:1: statement missing .submodule(\"...\")",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/missing_submodule.xmix:1:1: statement missing .submodule(\"...\")"
+  },
+  "bad_slice": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/bad_slice.xmix:1:1: .layer(...) range upper (23) must be >= lower (25)",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/bad_slice.xmix:1:1: .layer(...) range upper (23) must be >= lower (25)"
+  },
+  "unknown_compare": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/unknown_compare.xmix:1:87: unknown compare op '.smallerThan' on LinearProbe  (valid: biggerThan)",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/unknown_compare.xmix:1:87: unknown compare op '.smallerThan' on LinearProbe  (valid: biggerThan)"
+  },
+  "all_layers_in_cond": {
+   "equal": true,
+   "theirs": "XmixError: /tmp/tmpwjmcjdui/all_layers_in_cond.xmix:1:87: cond .layer does not support \"all\"",
+   "ours": "XmixError: /tmp/tmpwjmcjdui/all_layers_in_cond.xmix:1:87: cond .layer does not support \"all\""
+  }
+ },
+ "F1": true,
+ "F2": true
+}

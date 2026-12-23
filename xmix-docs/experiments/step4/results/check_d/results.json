@@ -1,0 +1,10 @@
+{
+ "compile_exit": 0,
+ "compile_stderr": "",
+ "served": false,
+ "exited": true,
+ "error_lines": [
+  "ValueError: /home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step4/results/check_d/bf16/apps.json was compiled for bfloat16, but the model runs in float16; compile it again with --dtype"
+ ],
+ "D_dtype": true
+}
