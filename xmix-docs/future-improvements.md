@@ -68,6 +68,12 @@ to run when no request in the batch reads it, so skipping it saves the whole
 cost, not just a launch. Fusing bias and sigmoid into one Triton epilogue
 would also cut 2 of the 4 kernels.
 
+Step 4b, check G: `linear` (SteeringLinear) and `cos_sim` (CondProjCosSim)
+are GEMMs too, so they run on every step like a probe: 4 kernels each in the
+decode graph (cuBLAS GEMV, split-K reduce or a copy, an add or `tanh`, then
+the Triton copy or score). `project_out` is one Triton kernel that returns
+early for rows that are off.
+
 Options:
 - CUDA graph node enable/disable (`cudaGraphNodeSetEnabled`, driver API
   `cuGraphNodeSetEnabled`). Needs SGLang graphs kept with `keep_graph`, and a
@@ -98,8 +104,10 @@ Checkpoint per-request condition state on radix nodes, the same way SGLang
 checkpoints Mamba recurrent state (hybrid-cache checkpoints). Then such
 conditional apps can use prefix hits.
 
-Other xMIx condition kinds not ported yet: `EOLTokenDetector` (token ids, at
-model scope) and `CondProjCosSim` (gates `vec_indices`, so after step 4).
+Step 4b ported xMIx's other two condition kinds, `CondProjCosSim` (a
+cosine score against a threshold) and `EOLTokenDetector` (the row's input
+token id is in a set). Both are a function of one token, so they need none of
+this either.
 
 ## 5. Smaller cache key (P15)
 
@@ -149,6 +157,13 @@ Model-level slots: `embed.post`, `logits`.
 - Tune the Triton tile sizes properly. The sweep above was short.
 - Share scratch buffers across apps and layers. Hooks run one after another, so
   one `[max_tokens × N]` buffer per width is enough.
+- Stage token conditions inside the graph. Step 4b computes each
+  `token_cond` column outside the graph, before every forward that uses an
+  app (7 small eager kernels per set; the eager gap median went from 13 to 20). Check G: with `q4` in use the decode
+  step period grew 11.6%, against 6.0% for step 3c's mask alone. A Triton
+  kernel captured at the start of the forward, reading the graph's own
+  `input_ids`, would remove it from the eager path (xMIx runs its detector
+  inside the forward).
 - Build the per-token app mask without a pageable host-to-device copy. Today a
   forward where any request uses an app does one pageable H2D copy (the mask,
   built on the CPU) and one D2D copy into the graph's buffer (step 2, check E).

@@ -10,7 +10,7 @@ import torch
 
 from sglang.srt.runtime_context import get_observability
 from sglang.srt.xmix.config import (
-    AddVectorSpec,
+    WriteSpec,
     XmixAppsConfig,
     app_digest,
     cond_probe,
@@ -43,7 +43,7 @@ def _entries(config_path: str) -> dict[str, _AppEntry]:
     }
 
 
-def _cache_tag(config: XmixAppsConfig, spec: AddVectorSpec) -> str:
+def _cache_tag(config: XmixAppsConfig, spec: WriteSpec) -> str:
     probe = None if spec.cond is None else cond_probe(config, spec)
     return f"{spec.name}:{app_digest(spec, probe)}"
 

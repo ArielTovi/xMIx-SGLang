@@ -25,7 +25,7 @@ from sglang.srt.xmix.requests import (
     resolve_request_apps,
     validate_request_apps,
 )
-from sglang.srt.xmix.slots import XmixLayerSlots
+from sglang.srt.xmix.slots import XmixLayerSlots, XmixTokenMask
 from sglang.test.ci.ci_register import register_cpu_ci
 from sglang.test.test_utils import CustomTestCase
 
@@ -60,6 +60,40 @@ class TestTokenMask(CustomTestCase):
                 device=cpu,
             )
         )
+
+
+class TestTokenSets(CustomTestCase):
+    def test_a_token_set_column_follows_the_input_ids(self):
+        """xMIx's EOLTokenDetector marks a row by its own input token; ids outside
+        the table (negative, past the largest id) are not in the set, and rows
+        past the forward are zero so a padded graph replay cannot read stale ones."""
+        mask = XmixTokenMask()
+        mask.allocate(max_num_tokens=8, device=torch.device("cpu"))
+        values = mask.add_token_set(torch.tensor([5, 2, 5]))
+
+        def stage(ids):
+            ids = torch.tensor(ids)
+            mask.stage(
+                SimpleNamespace(
+                    xmix_mask=torch.ones(len(ids), dtype=torch.int64), input_ids=ids
+                )
+            )
+            return values.tolist()
+
+        self.assertEqual(stage([2, 3, 5, -1, 6, 70]), [1, 0, 1, 0, 0, 0, 0, 0])
+        self.assertEqual(stage([5]), [1, 0, 0, 0, 0, 0, 0, 0])
+
+    def test_token_ids_must_be_integer_ids(self):
+        mask = XmixTokenMask()
+        mask.allocate(max_num_tokens=8, device=torch.device("cpu"))
+        for bad in (
+            torch.ones(3),
+            torch.ones(2, 2, dtype=torch.long),
+            torch.tensor([-1]),
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    mask.add_token_set(bad)
 
 
 class TestResolveRequestApps(CustomTestCase):
@@ -172,11 +206,22 @@ class TestResolveRequestApps(CustomTestCase):
         torch.save(torch.full((1, 4), 2.0), os.path.join(self.dir.name, "p.pt"))
         self.assertNotEqual(self._rewrite(cond=cond), gated)
 
+    def test_a_write_takes_one_condition(self):
+        cond = {"probe": "p", "layer": 1, "compare": "bigger_than", "threshold": 0.5}
+        with open(self.config) as f:
+            apps = json.load(f)["apps"]
+        apps[0]["cond"] = cond
+        apps[0]["token_cond"] = {"token_ids": apps[0]["vector"]}
+        with open(self.config, "w") as f:
+            json.dump({"apps": apps}, f)
+        with self.assertRaisesRegex(ValueError, "not both"):
+            load_xmix_apps(self.config)
+
     def test_a_condition_must_name_a_probe_and_a_finite_threshold(self):
         cond = {"probe": "p", "layer": 1, "compare": "bigger_than", "threshold": 0.5}
         for bad, error in (
             ({"probe": "nope"}, "unknown app 'nope'"),
-            ({"probe": "b"}, "'b' is not a linear_probe"),
+            ({"probe": "b"}, "'b' is not a linear_probe or cos_sim"),
             # msgspec refuses a non-finite number while decoding.
             ({"threshold": 1e400}, "out of range"),
         ):

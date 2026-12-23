@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import ast
+import builtins
+import importlib
 import json
 import os
 import sys
@@ -29,8 +31,15 @@ _DTYPES = {
     "bfloat16": torch.bfloat16,
     "float32": torch.float32,
 }
-# Ops and conditions whose lowering is not written yet.
-_STEP_4B = "is not supported yet (planned for step 4b)"
+# xMIx modules a preamble may import, and the copies the compiler gives it.
+_XMIX_MODULES = {"vllm.utils.look_for_eol_func": "sglang.srt.xmix.dsl.eol"}
+# The buffer xMIx's gates-form conditions write, per steering class.
+_GATE_BUFFERS = {
+    "SteeringVector": "input_map",
+    "SteeringVectorAdder": "input_map",
+    "SteeringVectorDotSubtractNormalized": "vec_indices",
+    "SteeringLinear": "vec_indices",
+}
 
 
 class _Recorded:
@@ -66,8 +75,19 @@ def _scope(*, hidden_size: int, vocab_size: int, dtype: torch.dtype) -> dict[str
         model_config=model_config,
     )
     scope = {name: _recorder(name, schema) for name, schema in classes.items()}
-    scope.update(torch=torch, self=self, __name__="__xmix_preamble__")
+    scope.update(
+        torch=torch,
+        self=self,
+        __name__="__xmix_preamble__",
+        __builtins__={**vars(builtins), "__import__": _import},
+    )
     return scope
+
+
+def _import(name, globals=None, locals=None, fromlist=(), level=0):
+    if level == 0 and name in _XMIX_MODULES:
+        return importlib.import_module(_XMIX_MODULES[name])
+    return builtins.__import__(name, globals, locals, fromlist, level)
 
 
 def _run_preamble(path: str, scope: dict[str, Any]) -> None:
@@ -153,7 +173,10 @@ def _summed(
 
 
 class _Lowered:
-    def __init__(self):
+    def __init__(self, *, hidden_size: int, dtype: torch.dtype):
+        self.hidden_size = hidden_size
+        # The serving dtype, which project_out and linear tensors are saved in.
+        self.dtype = dtype
         self.apps: list[dict[str, Any]] = []
         self.tensors: dict[str, torch.Tensor] = {}
 
@@ -167,17 +190,30 @@ def _layers(stmt_layers: tuple[int, ...], all_layers: bool) -> Any:
     return "all" if all_layers else list(stmt_layers)
 
 
-def _write_vector(stmt: Statement, scope: dict[str, Any]) -> tuple[torch.Tensor, float]:
-    loc = stmt.loc
+def _kind(stmt: Statement, scope: dict[str, Any]) -> tuple[str, Any]:
+    """The steering class a write statement uses, and its recorded instance."""
     if stmt.instance_expr is None:
-        if stmt.op_name != "SteeringVector":
-            raise XmixError(loc, f"op '{stmt.op_name}' {_STEP_4B}")
+        return stmt.op_name, None
+    obj = _lookup(scope, stmt.instance_expr, stmt.loc)
+    return (obj.kind if isinstance(obj, _Recorded) else type(obj).__name__), obj
+
+
+def _write_app(
+    stmt: Statement,
+    kind: str,
+    obj: Any,
+    name: str,
+    scope: dict[str, Any],
+    out: _Lowered,
+) -> dict[str, Any]:
+    """The app fields of a write statement, without its condition."""
+    loc = stmt.loc
+    if kind == "SteeringVector" and obj is None:
         r = _tensor(_lookup(scope, stmt.args[0], loc), what=stmt.args[0], loc=loc)
         r = r.unsqueeze(0) if r.dim() == 1 else r
         n = r.shape[0]
-        return _summed(r, torch.ones(n), torch.arange(n), n, loc), 1.0
-    obj = _lookup(scope, stmt.instance_expr, loc)
-    kind = obj.kind if isinstance(obj, _Recorded) else type(obj).__name__
+        vector = _summed(r, torch.ones(n), torch.arange(n), n, loc)
+        return _add_vector(name, vector, 1.0, out)
     if kind == "SteeringVectorAdder":
         a = {k: _tensor(v, what=f"{kind}.{k}", loc=loc) for k, v in obj.args.items()}
         r = a["r"].unsqueeze(0) if a["r"].dim() == 1 else a["r"]
@@ -189,7 +225,7 @@ def _write_vector(stmt: Statement, scope: dict[str, Any]) -> tuple[torch.Tensor,
         scales = _one_row(a["scales"], what="scales", loc=loc)
         indices = _one_row(a["vec_indices"], what="vec_indices", loc=loc)
         n = int(_one_row(a["n_vecs_per_token"], what="n_vecs_per_token", loc=loc))
-        return _summed(r, scales, indices, n, loc), 1.0
+        return _add_vector(name, _summed(r, scales, indices, n, loc), 1.0, out)
     if kind == "SteeringVectorScaledAdder":
         r = _tensor(obj.args["r"], what="r", loc=loc)
         if r.dim() != 1:
@@ -198,19 +234,79 @@ def _write_vector(stmt: Statement, scope: dict[str, Any]) -> tuple[torch.Tensor,
             )
         # xMIx keeps coeff in r's dtype.
         coeff = torch.as_tensor(obj.args["coeff"]).reshape(1).to(r.dtype)
-        return r, float(coeff.float())
-    raise XmixError(loc, f"op '{kind}' {_STEP_4B}")
+        return _add_vector(name, r, float(coeff.float()), out)
+    if kind == "SteeringVectorDotSubtractNormalized":
+        _gate_flags(obj, kind=kind, gated=stmt.cond is not None, loc=loc)
+        r = _tensor(obj.args["steering_vector"], what="steering_vector", loc=loc)
+        r = r.reshape(-1) if r.dim() == 2 and r.shape[0] == 1 else r
+        if r.dim() != 1 or r.shape[0] != out.hidden_size:
+            raise XmixError(
+                loc,
+                f"steering_vector must be ({out.hidden_size},), got {tuple(r.shape)}",
+            )
+        if not bool(r.float().norm() > 0):
+            raise XmixError(
+                loc, "steering_vector is zero; xMIx would divide by its norm"
+            )
+        return {
+            "op": "project_out",
+            "vector": out.save(f"{name}.vector.pt", r.to(out.dtype)),
+        }
+    if kind == "SteeringLinear":
+        _gate_flags(obj, kind=kind, gated=stmt.cond is not None, loc=loc)
+        w = _tensor(obj.args["W"], what="W", loc=loc)
+        b = _tensor(obj.args["b"], what="b", loc=loc)
+        h = out.hidden_size
+        if w.shape != (h, h) or b.shape != (h,):
+            raise XmixError(
+                loc,
+                f"SteeringLinear needs W ({h}, {h}) and b ({h},), got "
+                f"{tuple(w.shape)} and {tuple(b.shape)}",
+            )
+        return {
+            "op": "linear",
+            "weight": out.save(f"{name}.weight.pt", w.to(out.dtype)),
+            "bias": out.save(f"{name}.bias.pt", b.to(out.dtype)),
+        }
+    raise XmixError(loc, f"op '{kind}' cannot be written to")
+
+
+def _add_vector(
+    name: str, vector: torch.Tensor, coeff: float, out: _Lowered
+) -> dict[str, Any]:
+    return {
+        "op": "add_vector",
+        "vector": out.save(f"{name}.vector.pt", vector),
+        "coeff": coeff,
+    }
+
+
+def _gate_flags(obj: _Recorded, *, kind: str, gated: bool, loc: SourceLoc) -> None:
+    """xMIx's per-row ``vec_indices`` flags: one row repeated, and on unless a
+    condition overwrites them."""
+    flags = _tensor(obj.args["vec_indices"], what=f"{kind}.vec_indices", loc=loc)
+    if flags.dim() != 1:
+        raise XmixError(loc, f"{kind} vec_indices must be 1-D (one flag per token)")
+    flag = _one_row(flags, what="vec_indices", loc=loc)
+    if not gated and int(flag) == 0:
+        raise XmixError(
+            loc,
+            f"{kind} vec_indices is all zero and there is no condition: never writes",
+        )
 
 
 def _cond(
-    stmt: Statement, name: str, scope: dict[str, Any], out: _Lowered
+    stmt: Statement, kind: str, name: str, scope: dict[str, Any], out: _Lowered
 ) -> dict[str, Any]:
+    """The app's ``cond`` or ``token_cond`` field, adding any hidden probe app."""
     cond: CondClause = stmt.cond
+    if cond.instance_expr is not None:
+        return _gates_cond(stmt, kind, name, scope, out)
     loc = cond.loc
-    if cond.probe_op is None:
-        raise XmixError(loc, f"condition '{cond.cond_cls}' {_STEP_4B}")
     if cond.probe_op != "LinearProbe" or cond.compare_op != "biggerThan":
-        raise XmixError(loc, f"condition {cond.probe_op}.{cond.compare_op} {_STEP_4B}")
+        raise XmixError(
+            loc, f"condition {cond.probe_op}.{cond.compare_op} is not supported"
+        )
     if len(cond.layers) != 1:
         raise XmixError(loc, f"a condition reads one layer, got {list(cond.layers)}")
     weights = _tensor(_lookup(scope, cond.args[0], loc), what=cond.args[0], loc=loc)
@@ -234,13 +330,71 @@ def _cond(
             "source": f"{loc.file}:{loc.line}",
         }
     )
+    return {"cond": _probe_cond(probe, cond.layers[0], threshold)}
+
+
+def _probe_cond(probe: str, layer: int, threshold: float) -> dict[str, Any]:
     return {
         "probe": probe,
-        "layer": cond.layers[0],
+        "layer": layer,
         "cls": 0,
         "compare": "bigger_than",
         "threshold": threshold,
     }
+
+
+def _gates_cond(
+    stmt: Statement, kind: str, name: str, scope: dict[str, Any], out: _Lowered
+) -> dict[str, Any]:
+    """``.cond(<instance>.gates(buffer)...)``: CondProjCosSim or EOLTokenDetector."""
+    cond: CondClause = stmt.cond
+    loc = cond.loc
+    expected = _GATE_BUFFERS.get(kind)
+    if expected is None:
+        raise XmixError(
+            loc, f"{kind} has no gate buffer, so it cannot take a condition"
+        )
+    if cond.gate_buffer != expected:
+        raise XmixError(
+            loc,
+            f"{kind} is gated by its '{expected}' buffer, not '{cond.gate_buffer}'",
+        )
+    if cond.plug_fn is not None or cond.plug_kind is not None:
+        raise XmixError(loc, ".gates(..., via=, kind=) is not supported")
+    obj = _lookup(scope, cond.instance_expr, loc)
+    if not isinstance(obj, _Recorded) or obj.kind != cond.cond_cls:
+        raise XmixError(loc, f"{cond.instance_expr} is not a {cond.cond_cls}")
+    if cond.cond_cls == "EOLTokenDetector":
+        ids = torch.as_tensor(obj.args["eol_token_ids"]).reshape(-1).to(torch.int64)
+        if ids.numel() == 0 or bool((ids < 0).any()):
+            raise XmixError(loc, "eol_token_ids must be non-empty and non-negative")
+        ids = torch.unique(ids)
+        return {"token_cond": {"token_ids": out.save(f"{name}.token_ids.pt", ids)}}
+    # CondProjCosSim
+    if len(cond.layers) != 1:
+        raise XmixError(loc, f"a condition reads one layer, got {list(cond.layers)}")
+    projector = _tensor(
+        obj.args["condition_projector"], what="condition_projector", loc=loc
+    )
+    h = out.hidden_size
+    if projector.shape != (h, h):
+        raise XmixError(
+            loc,
+            f"condition_projector must be ({h}, {h}), got {tuple(projector.shape)}",
+        )
+    threshold = _number(obj.args["threshold"], what="threshold", loc=loc)
+    probe = f"{name}.cond"
+    out.apps.append(
+        {
+            "name": probe,
+            "op": "cos_sim",
+            "slot": cond.submodule,
+            "layers": [cond.layers[0]],
+            "projector": out.save(f"{probe}.projector.pt", projector.float()),
+            "source": f"{loc.file}:{loc.line}",
+        }
+    )
+    return {"cond": _probe_cond(probe, cond.layers[0], threshold)}
 
 
 def _lower_statement(
@@ -260,7 +414,7 @@ def _lower_statement(
             raise XmixError(loc, "m.read needs a LinearProbe built in the preamble")
         obj = _lookup(scope, stmt.instance_expr, loc)
         if not isinstance(obj, _Recorded) or obj.kind != "LinearProbe":
-            raise XmixError(loc, f"read op '{stmt.op_name}' {_STEP_4B}")
+            raise XmixError(loc, f"read op '{stmt.op_name}' is not supported")
         weights = _tensor(obj.args["weights"], what="weights", loc=loc)
         bias = _tensor(obj.args["bias"], what="bias", loc=loc)
         out.apps.append(
@@ -272,15 +426,10 @@ def _lower_statement(
             }
         )
         return
-    vector, coeff = _write_vector(stmt, scope)
-    app = {
-        **base,
-        "op": "add_vector",
-        "vector": out.save(f"{name}.vector.pt", vector),
-        "coeff": coeff,
-    }
+    kind, obj = _kind(stmt, scope)
+    app = {**base, **_write_app(stmt, kind, obj, name, scope, out)}
     if stmt.cond is not None:
-        app["cond"] = _cond(stmt, name, scope, out)
+        app.update(_cond(stmt, kind, name, scope, out))
     out.apps.append(app)
 
 
@@ -294,13 +443,17 @@ def compile_files(
     defines: Optional[dict[str, Any]] = None,
 ) -> str:
     """Compile ``paths`` into ``out_dir``; returns the path of the apps file."""
-    out = _Lowered()
+    out = _Lowered(hidden_size=hidden_size, dtype=_DTYPES[dtype])
     for path in paths:
         parsed = parse_and_validate(path)
         scope = _scope(
             hidden_size=hidden_size, vocab_size=vocab_size, dtype=_DTYPES[dtype]
         )
-        scope.update(defines or {})
+        for key, value in (defines or {}).items():
+            if key.startswith("self."):
+                setattr(scope["self"], key.removeprefix("self."), value)
+            else:
+                scope[key] = value
         _run_preamble(path, scope)
         stem = os.path.splitext(os.path.basename(path))[0]
         many = len(parsed.statements) > 1
@@ -311,9 +464,12 @@ def compile_files(
     for file_name, tensor in out.tensors.items():
         torch.save(tensor, os.path.join(out_dir, file_name))
     for app in out.apps:
-        for key in ("vector", "weights", "bias"):
+        for key in ("vector", "weights", "weight", "bias", "projector"):
             if key in app:
                 app[key] = os.path.join(out_dir, app[key])
+        if "token_cond" in app:
+            ids = app["token_cond"]["token_ids"]
+            app["token_cond"]["token_ids"] = os.path.join(out_dir, ids)
     apps_path = os.path.join(out_dir, "apps.json")
     with open(apps_path, "w") as f:
         json.dump({"dtype": dtype, "apps": out.apps}, f, indent=1)
@@ -324,7 +480,7 @@ def compile_files(
 
 def _parse_define(text: str) -> tuple[str, Any]:
     name, sep, value = text.partition("=")
-    if not sep or not name.isidentifier():
+    if not sep or not name.removeprefix("self.").isidentifier():
         raise argparse.ArgumentTypeError(f"--define wants NAME=VALUE, got {text!r}")
     try:
         return name, float(value)
@@ -359,6 +515,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         action="append",
         default=[],
         metavar="NAME=VALUE",
+        help="a free name (or self.NAME) of the preamble: a .pt file or a number",
     )
     args = parser.parse_args(argv)
     hidden_size, vocab_size, dtype = _model_sizes(args.model_path, args.dtype)

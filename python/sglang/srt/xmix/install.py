@@ -9,16 +9,32 @@ import torch
 from torch import nn
 
 from sglang.srt.runtime_context import get_exec, get_parallel, get_spec
-from sglang.srt.xmix.apps import AddVector, Gate, LinearProbe
+from sglang.srt.xmix.apps import (
+    AddVector,
+    CosSim,
+    Gate,
+    Linear,
+    LinearProbe,
+    ProjectOut,
+)
 from sglang.srt.xmix.config import (
     AddVectorSpec,
+    CosSimSpec,
     LinearProbeSpec,
+    ProjectOutSpec,
+    WriteSpec,
     XmixAppsConfig,
     cond_probe,
+    is_write,
     load_xmix_apps,
 )
 from sglang.srt.xmix.reads import XmixReadsObserver
-from sglang.srt.xmix.slots import SLOT_NAMES, layer_slots_of, token_mask_of
+from sglang.srt.xmix.slots import (
+    SLOT_NAMES,
+    XmixTokenMask,
+    layer_slots_of,
+    token_mask_of,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +57,8 @@ def install_xmix_apps(
         raise ValueError(f"{type(model).__name__} has no xMIx hook slots")
     if not all(s.is_empty() for s in slots.values()):
         raise RuntimeError("xMIx apps are already installed in this model")
-    mask = token_mask_of(model).allocate(max_num_tokens=max_num_tokens, device=device)
+    token_mask = token_mask_of(model)
+    mask = token_mask.allocate(max_num_tokens=max_num_tokens, device=device)
     config = load_xmix_apps(config_path)
     if config.dtype is not None and config.dtype != str(dtype).removeprefix("torch."):
         raise ValueError(
@@ -57,17 +74,34 @@ def install_xmix_apps(
     hooks: dict[str, list] = {}
     for spec in config.apps:
         if isinstance(spec, LinearProbeSpec):
-            hooks[spec.name], read_buffers[spec.name] = _linear_probes(
+            build = _linear_probes
+        elif isinstance(spec, CosSimSpec):
+            build = _cos_sims
+        else:
+            continue
+        hooks[spec.name], read_buffers[spec.name] = build(
+            spec=spec,
+            num_layers=len(layers[spec.name]),
+            max_num_tokens=max_num_tokens,
+            device=device,
+            dtype=dtype,
+        )
+    for bit, spec in enumerate(config.apps):
+        if is_write(spec):
+            if spec.token_cond is not None:
+                gate = _token_gate(spec=spec, token_mask=token_mask)
+            else:
+                gate = _gate(
+                    spec=spec, config=config, layers=layers, buffers=read_buffers
+                )
+            hook = _write_hook(
                 spec=spec,
-                num_layers=len(layers[spec.name]),
-                max_num_tokens=max_num_tokens,
+                bit=bit,
+                mask=mask,
                 device=device,
                 dtype=dtype,
+                gate=gate,
             )
-    for bit, spec in enumerate(config.apps):
-        if isinstance(spec, AddVectorSpec):
-            gate = _gate(spec=spec, config=config, layers=layers, buffers=read_buffers)
-            hook = _add_vector(spec=spec, bit=bit, mask=mask, device=device, gate=gate)
             hooks[spec.name] = [hook] * len(layers[spec.name])
     for bit, spec in enumerate(config.apps):
         for i, hook in zip(layers[spec.name], hooks[spec.name]):
@@ -95,7 +129,7 @@ def _layer_ids(*, spec, model_layers: list[int]) -> list[int]:
 
 def _gate(
     *,
-    spec: AddVectorSpec,
+    spec: WriteSpec,
     config: XmixAppsConfig,
     layers: dict[str, list[int]],
     buffers: dict[str, torch.Tensor],
@@ -151,22 +185,88 @@ def _check_supported() -> None:
         raise ValueError("xMIx apps do not support diffusion LLMs")
 
 
-def _add_vector(
+def _token_gate(*, spec: WriteSpec, token_mask: XmixTokenMask) -> Gate:
+    token_ids = torch.load(
+        spec.token_cond.token_ids, map_location="cpu", weights_only=True
+    )
+    try:
+        values = token_mask.add_token_set(token_ids)
+    except ValueError as e:
+        raise ValueError(f"app {spec.name!r}: {e}") from None
+    return Gate(
+        values=values,
+        threshold=torch.tensor([0.5], dtype=torch.float32, device=values.device),
+        compare="bigger_than",
+    )
+
+
+def _write_hook(
     *,
-    spec: AddVectorSpec,
+    spec: WriteSpec,
     bit: int,
     mask: torch.Tensor,
     device: torch.device,
+    dtype: torch.dtype,
     gate: Optional[Gate],
-) -> AddVector:
-    return AddVector(
-        vector=torch.load(spec.vector, map_location="cpu", weights_only=True),
-        coeff=spec.coeff,
-        bit=bit,
-        mask=mask,
-        device=device,
-        gate=gate,
+):
+    if isinstance(spec, AddVectorSpec):
+        return AddVector(
+            vector=_load(spec.vector),
+            coeff=spec.coeff,
+            bit=bit,
+            mask=mask,
+            device=device,
+            gate=gate,
+        )
+    if isinstance(spec, ProjectOutSpec):
+        vector = _load(spec.vector).to(device=device, dtype=dtype)
+        if vector.dim() != 1:
+            raise ValueError(f"app {spec.name!r}: vector must be 1-D")
+        norm = vector.norm()
+        if not bool(norm > 0) or not bool(norm.isfinite()):
+            raise ValueError(f"app {spec.name!r}: vector norm is {float(norm)}")
+        # As xMIx computes it every forward: in the model dtype, on the device.
+        unit = (vector / norm).contiguous()
+        return ProjectOut(unit=unit, bit=bit, mask=mask, gate=gate)
+    # LinearSpec
+    weight = _load(spec.weight).to(device=device, dtype=dtype).contiguous()
+    bias = _load(spec.bias).to(device=device, dtype=dtype).contiguous()
+    hidden = weight.shape[-1]
+    if weight.shape != (hidden, hidden) or bias.shape != (hidden,):
+        raise ValueError(
+            f"app {spec.name!r}: weight must be square and bias match it, got "
+            f"{tuple(weight.shape)} and {tuple(bias.shape)}"
+        )
+    return Linear(weight=weight, bias=bias, bit=bit, mask=mask, gate=gate)
+
+
+def _load(path: str) -> torch.Tensor:
+    return torch.load(path, map_location="cpu", weights_only=True)
+
+
+def _cos_sims(
+    *,
+    spec: CosSimSpec,
+    num_layers: int,
+    max_num_tokens: int,
+    device: torch.device,
+    dtype: torch.dtype,
+) -> tuple[list[CosSim], torch.Tensor]:
+    """One scorer per layer, sharing the projector; one class, fp32."""
+    projector = _load(spec.projector).to(device=device, dtype=torch.float32)
+    hidden = projector.shape[-1]
+    if projector.shape != (hidden, hidden):
+        raise ValueError(
+            f"app {spec.name!r}: projector must be square, got {tuple(projector.shape)}"
+        )
+    projector = projector.contiguous()
+    buffer = torch.zeros(
+        num_layers, max_num_tokens, 1, device=device, dtype=torch.float32
     )
+    scorers = [
+        CosSim(projector=projector, out=buffer[j, :, 0]) for j in range(num_layers)
+    ]
+    return scorers, buffer
 
 
 def _linear_probes(
@@ -178,8 +278,8 @@ def _linear_probes(
     dtype: torch.dtype,
 ) -> tuple[list[LinearProbe], torch.Tensor]:
     """One probe per layer, sharing the weights; each writes its slice of one buffer."""
-    weights = torch.load(spec.weights, map_location="cpu", weights_only=True)
-    bias = torch.load(spec.bias, map_location="cpu", weights_only=True)
+    weights = _load(spec.weights)
+    bias = _load(spec.bias)
     if weights.dim() == 1:
         weights = weights.unsqueeze(0)
     if bias.dim() == 0:

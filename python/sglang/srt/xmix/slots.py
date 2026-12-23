@@ -72,11 +72,16 @@ class XmixTokenMask(nn.Module):
 
     Graphs capture its address, so a forward's mask is copied into its head and
     every row past it is zero: padded rows and requests without apps stay untouched.
+
+    It also stages the token conditions (xMIx's model-scope ``EOLTokenDetector``):
+    per set, an fp32 column that is 1.0 where the row's input token is in the set.
     """
 
     def __init__(self):
         super().__init__()
         self.buffer: Optional[torch.Tensor] = None
+        # Per token set: (lookup, values); lookup[id] is True for ids in the set.
+        self._token_sets: list[tuple[torch.Tensor, torch.Tensor]] = []
         # Rows [0, _dirty_rows) may be non-zero; everything after is zero.
         self._dirty_rows = 0
 
@@ -85,6 +90,19 @@ class XmixTokenMask(nn.Module):
             raise RuntimeError("the xMIx token mask is already allocated")
         self.buffer = torch.zeros(max_num_tokens, dtype=torch.int64, device=device)
         return self.buffer
+
+    def add_token_set(self, token_ids: torch.Tensor) -> torch.Tensor:
+        """Returns the ``[max_tokens]`` fp32 column staged for ``token_ids``."""
+        if token_ids.dim() != 1 or token_ids.dtype.is_floating_point:
+            raise ValueError("token_ids must be a 1-D integer tensor")
+        if token_ids.numel() == 0 or int(token_ids.min()) < 0:
+            raise ValueError("token_ids must be non-empty and non-negative")
+        device = self.buffer.device
+        lookup = torch.zeros(int(token_ids.max()) + 1, dtype=torch.bool, device=device)
+        lookup[token_ids.to(device=device, dtype=torch.long)] = True
+        values = torch.zeros(self.buffer.shape[0], dtype=torch.float32, device=device)
+        self._token_sets.append((lookup, values))
+        return values
 
     def stage(self, forward_batch: ForwardBatch) -> None:
         """Run before each forward, on the forward stream and outside graph capture."""
@@ -98,9 +116,24 @@ class XmixTokenMask(nn.Module):
             )
         if n:
             self.buffer[:n].copy_(mask)
+            if self._token_sets:
+                self._stage_token_sets(forward_batch.input_ids, n)
         if self._dirty_rows > n:
             self.buffer[n : self._dirty_rows].zero_()
+            for _, values in self._token_sets:
+                values[n : self._dirty_rows].zero_()
         self._dirty_rows = n
+
+    def _stage_token_sets(self, input_ids: Optional[torch.Tensor], n: int) -> None:
+        if input_ids is None or input_ids.shape[0] != n:
+            raise RuntimeError(
+                f"xMIx token conditions need the forward's {n} input ids"
+            )
+        for lookup, values in self._token_sets:
+            # Ids outside the table (negative, or past the largest id) are not in the set.
+            inside = (input_ids >= 0) & (input_ids < lookup.shape[0])
+            hit = lookup[input_ids.clamp(0, lookup.shape[0] - 1)] & inside
+            values[:n].copy_(hit)
 
 
 def token_mask_of(model: nn.Module) -> XmixTokenMask:
