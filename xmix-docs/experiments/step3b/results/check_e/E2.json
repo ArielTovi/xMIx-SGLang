@@ -1,0 +1,1 @@
+{"apps": [{"name": "bad_E2", "op": "linear_probe", "slot": "mlp.post", "layers": [3], "weights": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3b/results/check_e/E2_w.pt", "bias": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3b/results/check_e/E2_b.pt"}]}

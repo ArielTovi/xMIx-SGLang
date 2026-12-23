@@ -1,0 +1,58 @@
+{
+ "no_apps_server": {
+  "replays": 63,
+  "kernels_per_replay": [
+   804
+  ],
+  "step_wall_us": 5361.3603515625,
+  "add_kernel_us_median": null,
+  "eager_per_gap_median": 13.0,
+  "graph_memcpy": 0,
+  "step_period_us": 8549.75390625
+ },
+ "apps_unused": {
+  "replays": 63,
+  "kernels_per_replay": [
+   936
+  ],
+  "step_wall_us": 5883.345703125,
+  "add_kernel_us_median": 2.336,
+  "eager_per_gap_median": 17.0,
+  "graph_memcpy": 0,
+  "step_period_us": 10875.953125
+ },
+ "probe_b_used": {
+  "replays": 63,
+  "kernels_per_replay": [
+   936
+  ],
+  "step_wall_us": 5877.6435546875,
+  "add_kernel_us_median": 2.336,
+  "eager_per_gap_median": 17.0,
+  "graph_memcpy": 0,
+  "step_period_us": 9549.830078125
+ },
+ "inserted_groups": [
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel",
+   24
+  ],
+  [
+   "_add_vector_masked_kernel",
+   21
+  ],
+  [
+   "dot_kernel | reduce_1Block_kernel | vectorized_elementwise_kernel:CUDAFunctor_add<c10::Half> | vectorized_elementwise_kernel | _add_vector_masked_kernel",
+   3
+  ]
+ ],
+ "adds_inserted": 24,
+ "probe_kernels_inserted": 108,
+ "probe_kernels_per_layer": 4.0,
+ "D1": true,
+ "D2_ratio_replay": 1.09736061695804,
+ "D3_ratio_period": 0.8780683374014634,
+ "D3_ratio_replay": 0.9990307983373353,
+ "D2": true,
+ "D3": true
+}

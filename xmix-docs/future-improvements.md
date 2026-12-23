@@ -60,6 +60,14 @@ Step 3, check C: four all-layer apps, one per slot, unused, add 96 kernels
 (2.1 µs each) and 247 µs per decode step (5.36 to 5.60 ms, 4.6%). The cost
 grows with apps x layers, so a few more idle apps pass 5%.
 
+Step 3b, check D: a `linear_probe` layer is 4 kernels in the decode graph
+(cuBLAS `dot_kernel` + `reduce_1Block_kernel` at batch 1, a bias add, a
+sigmoid), about 17 µs per layer. Two probe apps on 27 layers plus one idle
+add-vector app on 24 cost 9.7% of an unused decode step. A probe never needs
+to run when no request in the batch reads it, so skipping it saves the whole
+cost, not just a launch. Fusing bias and sigmoid into one Triton epilogue
+would also cut 2 of the 4 kernels.
+
 Options:
 - CUDA graph node enable/disable (`cudaGraphNodeSetEnabled`, driver API
   `cuGraphNodeSetEnabled`). Needs SGLang graphs kept with `keep_graph`, and a
@@ -121,6 +129,12 @@ Model-level slots: `embed.post`, `logits`.
   LLMs (`srt/xmix/install.py`), and only `/generate` takes `xmix_apps` (not
   the OpenAI-compatible routes, gRPC or the Rust server).
 - Cache backends that drop `extra_key` (FlexKV, LMCache) (P9).
+- Step 3b: read apps with `stream: true`. Values are attached when the
+  request finishes; a stream would need them sent per chunk. The refusal
+  arrives as an error event inside an HTTP 200 stream, because SGLang sends
+  the status before it validates a streamed request.
+- Step 3b: a read request skips the prefix lookup (P2). Keeping read values
+  beside the radix nodes would let a hit return them (section 3).
 
 ## 9. Smaller wins
 
@@ -132,5 +146,11 @@ Model-level slots: `embed.post`, `logits`.
   built on the CPU) and one D2D copy into the graph's buffer (step 2, check E).
   Options: a pinned staging buffer, or expanding per-request bits on the GPU
   from `extend_seq_lens`.
+- Size read buffers to the largest forward, not the KV pool. Each probe app
+  keeps `[layers, max_tokens, classes]`, with `max_tokens` the eager runner's
+  ceiling (2,030,036 rows here, 97 MB for a 24-layer 1-class probe). The
+  largest forward is bounded by the prefill budget (`max_prefill_tokens`
+  16384 and chunk size 4096 here), far below the pool; which bound holds in
+  every mode needs checking first.
 - Batch-invariant GEMMs for reproducible probe values (SGLang deterministic
   mode), if exact repeatability across batch sizes becomes a requirement.

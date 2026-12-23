@@ -1,0 +1,100 @@
+{
+ "default": {
+  "verdict": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "C1": true
+  },
+  "groups": {
+   "g1:probe_a": {
+    "B1_shape": true,
+    "mean": 0.0013399927411228418,
+    "max": 0.015505194664001465,
+    "ref_std": 0.29942288994789124,
+    "values": 1896,
+    "B2": true,
+    "B4": true
+   },
+   "g2:probe_b": {
+    "B1_shape": true,
+    "mean": 0.0009143570205196738,
+    "max": 0.026434481143951416,
+    "ref_std": 0.3276697099208832,
+    "values": 7704,
+    "B2": true,
+    "B4": true
+   },
+   "g3:probe_a": {
+    "B1_shape": true,
+    "mean": 0.0014984544832259417,
+    "max": 0.012770771980285645,
+    "ref_std": 0.203206405043602,
+    "values": 1872,
+    "B2": true,
+    "B4": true,
+    "mean_vs_read_after_write": 0.024666212499141693,
+    "B3": true
+   },
+   "g3:probe_b": {
+    "B1_shape": true,
+    "mean": 0.000768965226598084,
+    "max": 0.021547585725784302,
+    "ref_std": 0.35451391339302063,
+    "values": 7488,
+    "B2": true,
+    "B4": true
+   }
+  }
+ },
+ "chunked_mixed": {
+  "verdict": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "C1": true
+  },
+  "groups": {
+   "g1:probe_a": {
+    "B1_shape": true,
+    "mean": 0.0013157004723325372,
+    "max": 0.02496802806854248,
+    "ref_std": 0.29942288994789124,
+    "values": 1896,
+    "B2": true,
+    "B4": true
+   },
+   "g2:probe_b": {
+    "B1_shape": true,
+    "mean": 0.0008036639774218202,
+    "max": 0.029763877391815186,
+    "ref_std": 0.3276697099208832,
+    "values": 7704,
+    "B2": true,
+    "B4": true
+   },
+   "g3:probe_a": {
+    "B1_shape": true,
+    "mean": 0.0017339552287012339,
+    "max": 0.018530189990997314,
+    "ref_std": 0.203206405043602,
+    "values": 1872,
+    "B2": true,
+    "B4": true,
+    "mean_vs_read_after_write": 0.024917077273130417,
+    "B3": true
+   },
+   "g3:probe_b": {
+    "B1_shape": true,
+    "mean": 0.0007433481514453888,
+    "max": 0.016420632600784302,
+    "ref_std": 0.35451391339302063,
+    "values": 7488,
+    "B2": true,
+    "B4": true
+   }
+  }
+ }
+}

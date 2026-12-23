@@ -1,0 +1,20 @@
+{
+ "prompt_tokens": 433,
+ "cached_tokens": [
+  0,
+  0,
+  432,
+  0,
+  432
+ ],
+ "probe_b_warm_vs_cold_max": 0.0,
+ "C2_1": true,
+ "C2_2": true,
+ "C2_3": true,
+ "C2_4": true,
+ "stream_read": 200,
+ "stream_read_body": "data: {\"error\":{\"message\":\"xMIx read apps ['probe_b'] do not support streaming yet.\",\"type\":\"invalid_request_error\",\"code\":400,\"retryable\":false}}\n\ndata: [DONE]\n\n",
+ "stream_write": 200,
+ "C3": false,
+ "C2": true
+}
