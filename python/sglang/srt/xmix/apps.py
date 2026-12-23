@@ -38,6 +38,9 @@ class AddVector:
     def __call__(
         self, hidden_states: torch.Tensor, forward_batch: ForwardBatch
     ) -> torch.Tensor:
+        if hidden_states.dtype not in (torch.float16, torch.bfloat16, torch.float32):
+            # A quantized slot input (e.g. an fp8 norm read) carries a scale the add ignores.
+            raise TypeError(f"add_vector needs float rows, got {hidden_states.dtype}")
         return add_vector_masked(
             hidden_states, self.vector, self.coeff, mask=self.mask, bit=self.bit
         )

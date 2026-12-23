@@ -18,8 +18,9 @@ from torch import nn
 if TYPE_CHECKING:
     from sglang.srt.model_executor.forward_batch_info import ForwardBatch
 
-# Slots the models call today; more follow as models wire them in.
-SLOT_NAMES = ("mlp.post",)
+# xMIx's four slots, in forward order: the normed attention input, the o_proj
+# output, the normed MLP input and the down_proj output. All are [tokens, hidden].
+SLOT_NAMES = ("norm.pre_attn", "attention.post", "norm.pre_mlp", "mlp.post")
 
 
 class XmixHook(Protocol):
