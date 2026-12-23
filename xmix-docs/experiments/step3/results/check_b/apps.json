@@ -1,0 +1,36 @@
+{
+ "apps": [
+  {
+   "name": "s_norm_pre_attn",
+   "op": "add_vector",
+   "slot": "norm.pre_attn",
+   "layers": "all",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_norm_pre_attn.pt",
+   "coeff": 2.086589050292969
+  },
+  {
+   "name": "s_attention_post",
+   "op": "add_vector",
+   "slot": "attention.post",
+   "layers": "all",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_attention_post.pt",
+   "coeff": 0.16107360124588013
+  },
+  {
+   "name": "s_norm_pre_mlp",
+   "op": "add_vector",
+   "slot": "norm.pre_mlp",
+   "layers": "all",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_norm_pre_mlp.pt",
+   "coeff": 1.5617494583129883
+  },
+  {
+   "name": "s_mlp_post",
+   "op": "add_vector",
+   "slot": "mlp.post",
+   "layers": "all",
+   "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_mlp_post.pt",
+   "coeff": 0.3247921586036682
+  }
+ ]
+}

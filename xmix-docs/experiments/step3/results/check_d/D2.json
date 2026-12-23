@@ -1,0 +1,1 @@
+{"apps": [{"name": "bad_D2", "op": "add_vector", "slot": "attn.q", "layers": "all", "vector": "/home/ariel.tovi/xMIx-SGLang/xmix-docs/experiments/step3/results/check_b/s_attention_post.pt", "coeff": 1.0}]}

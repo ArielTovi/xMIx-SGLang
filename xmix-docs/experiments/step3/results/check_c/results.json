@@ -1,0 +1,29 @@
+{
+ "no_apps_server": {
+  "replays": 63,
+  "kernels_per_replay": [
+   804
+  ],
+  "step_wall_us": 5357.427734375,
+  "add_kernel_us_median": null,
+  "eager_per_gap_median": 17.0,
+  "graph_memcpy": 0
+ },
+ "apps_unused": {
+  "replays": 63,
+  "kernels_per_replay": [
+   900
+  ],
+  "step_wall_us": 5604.212890625,
+  "add_kernel_us_median": 2.112,
+  "eager_per_gap_median": 13.0,
+  "graph_memcpy": 0
+ },
+ "adds_in_step": 96,
+ "misplaced": [],
+ "C1": true,
+ "C2": true,
+ "C3": true,
+ "C4": true,
+ "step_time_ratio": 1.0460641129448272
+}

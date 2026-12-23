@@ -1,0 +1,20 @@
+{
+ "D1": {
+  "served": false,
+  "exited": true,
+  "error_lines": [
+   "[2026-12-23 09:35:12 PID259452] ValueError: vec must be contiguous with shape (896,)",
+   "ValueError: vec must be contiguous with shape (896,)"
+  ],
+  "pass": true
+ },
+ "D2": {
+  "served": false,
+  "exited": true,
+  "error_lines": [
+   "    raise ValueError(f\"app {spec.name!r}: unknown slot {spec.slot!r}\")",
+   "ValueError: app 'bad_D2': unknown slot 'attn.q'"
+  ],
+  "pass": true
+ }
+}

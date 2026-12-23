@@ -56,6 +56,10 @@ exits at its mask load takes 2.2 µs in the decode graph. Two all-layer apps tha
 no request uses add 48 such kernels and 115 µs per decode step (5.36 to 5.47 ms,
 2.2%). The same skip options apply to Triton hooks too.
 
+Step 3, check C: four all-layer apps, one per slot, unused, add 96 kernels
+(2.1 µs each) and 247 µs per decode step (5.36 to 5.60 ms, 4.6%). The cost
+grows with apps x layers, so a few more idle apps pass 5%.
+
 Options:
 - CUDA graph node enable/disable (`cudaGraphNodeSetEnabled`, driver API
   `cuGraphNodeSetEnabled`). Needs SGLang graphs kept with `keep_graph`, and a
@@ -63,6 +67,9 @@ Options:
   but it is disabled.
 - Conditional graph nodes. xMIx `set_cond.cu` uses `cudaGraphSetConditional`,
   driven by an "any row on for this app" flag computed on the GPU.
+- One launch per slot instead of one per app: a kernel that applies every
+  add-vector app at a slot in one pass over the rows. It does not skip work,
+  but it cuts the fixed launch cost when several apps share a slot.
 
 ## 3. Prefix cache: keep read results instead of skipping the match (P2)
 

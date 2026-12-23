@@ -1,0 +1,230 @@
+{
+ "median_norms": {
+  "norm.pre_attn": 41.731781005859375,
+  "attention.post": 3.2214720249176025,
+  "norm.pre_mlp": 31.234989166259766,
+  "mlp.post": 6.495843172073364
+ },
+ "coeffs": {
+  "norm.pre_attn": 2.086589050292969,
+  "attention.post": 0.16107360124588013,
+  "norm.pre_mlp": 1.5617494583129883,
+  "mlp.post": 0.3247921586036682
+ },
+ "runs": {
+  "default": {
+   "groups": {
+    "g0": {
+     "slots": [],
+     "mean": 0.002778058424858898,
+     "max": 0.036475419998168945,
+     "effect_vs_plain": 0.002778058424858898,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": null
+    },
+    "g1": {
+     "slots": [
+      "norm.pre_attn"
+     ],
+     "mean": 0.0033467362204172937,
+     "max": 0.021577775478363037,
+     "effect_vs_plain": 0.2568649755412646,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g2": {
+     "slots": [
+      "attention.post"
+     ],
+     "mean": 0.0025720818662928004,
+     "max": 0.020987868309020996,
+     "effect_vs_plain": 0.11114521626058622,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g3": {
+     "slots": [
+      "norm.pre_mlp"
+     ],
+     "mean": 0.0024252422587617652,
+     "max": 0.017568230628967285,
+     "effect_vs_plain": 0.057407763692980986,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g4": {
+     "slots": [
+      "mlp.post"
+     ],
+     "mean": 0.003358397354115065,
+     "max": 0.02091395854949951,
+     "effect_vs_plain": 0.2191288724978051,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g5": {
+     "slots": [
+      "norm.pre_attn",
+      "attention.post",
+      "norm.pre_mlp",
+      "mlp.post"
+     ],
+     "mean": 0.00306818772976906,
+     "max": 0.020631074905395508,
+     "effect_vs_plain": 0.44416345336996726,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    }
+   },
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "texts": [
+    "A bicycle is designed to stay upright by utilizing the principles of balance and stability. Here's how it works:\n\n1. Pedaling: When you pedal the bicycle, you apply force to the pedals, which push the wheels forward. This force",
+    "Autumn leaves, a golden tapestry,\nWhose colors dance in the breeze,\nA symphony of colors,\nAs the leaves fall, they dance,\nA symphony of colors,\nAs the leaves fall, they dance,\nA symphony",
+    "Certainly! Here are three tips for learning a new language:\n\n1. **Practice, Practice, Practice**: Learning a new language is a skill that requires consistent practice. The more you use the language in your daily life, the more comfortable and",
+    "Weather refers to the average conditions of the atmosphere over a specific period of time, such as a day, week, or month. It is influenced by a variety of factors, including temperature, humidity, wind, precipitation, and atmospheric pressure.",
+    "Bread rises by fermentation, which is a process where yeast microorganisms in the dough convert sugars into carbon dioxide gas, causing the dough to expand and rise. The process of bread rising is a complex one that involves several steps, including mixing",
+    "A typical detective story typically follows a few key steps:\n\n1. The detective is hired to solve a crime or solve a mystery.\n\n2. The detective starts by gathering information and gathering clues.\n\n3. The detective then starts to solve the mystery",
+    "A paperclip is a small, flat, and cylindrical object that is commonly used in various applications. Here are some of the uses for a paperclip:\n\n1. Writing: Paperclips are often used to write on paper, such as",
+    "Bees make honey through a complex process involving several steps. Here's a simplified breakdown of the process:\n\n1. **Nectar Collection**: Bees collect nectar from flowers. Nectar is a sugary liquid that bees drink to fuel",
+    "Subject: Invitation to Lunch\n\nDear [Colleague's Name],\n\nI hope this email finds you well. I wanted to reach out to you and invite you to a lunch at our office. I know that you are busy and that you have",
+    "The sky is blue because it reflects sunlight. When sunlight enters the Earth's atmosphere, it is scattered and scattered again, causing the colors of the sun to be scattered and scattered again. The blue color of the sun is the result of the",
+    "\"Bean Notes Coffee Haven\"<|im_end|>\n<|endoftext|>Human: How can I improve my writing skills?\n\nAssistant: Improving your writing skills can be a rewarding process. Here are some tips to help you get started:\n\n1. Read widely: Read",
+    "A prime number is a number greater than 1 that is divisible only by 1 and itself. For example, 2, 3, 5, 7, 11, etc. are prime numbers. A prime number",
+    "Sure! Here's a recipe idea that uses rice and beans:\n\n### Rice and Bean Stir-Fry\n\n#### Ingredients:\n- 1 cup cooked rice\n- 1 cup cooked beans (such as black beans, kidney beans, or p",
+    "For a weekend camping trip, you should pack the following items:\n\n1. Tent: Choose a tent that is comfortable and sturdy, and ensure it is waterproof to protect you from rain and wind.\n\n2. Sleeping bag: A sleeping bag is",
+    "The water cycle, also known as the hydrological cycle, is a continuous process by which water moves through the Earth's atmosphere, surface, and subsurface. It involves the movement of water vapor from the surface of the Earth to the atmosphere",
+    "A refrigerator works by utilizing a process called refrigeration, which involves several key components. Here's a simplified breakdown of how a refrigerator keeps food cold:\n\n1. **Cooling System**: The refrigerator uses a cooling system that circulates cold air",
+    "A rainbow is a natural optical phenomenon that occurs when raindrops in the sky reflect sunlight and scatter it in various colors. The process of forming a rainbow involves several steps:\n\n1. Precipitation: Raindrops fall from the sky, and",
+    "Whispers of the sea,\nSilent, vast, vast,\nWhispers of the sea.<|im_end|>\n<|endoftext|>Human: What is the meaning of life?\nAssistant: The meaning of life is to live fully and to love well.<|im_end|>\n",
+    "1. Turn off lights when leaving a room.\n2. Use energy-efficient appliances.\n3. Use natural light when possible.<|im_end|>\n<|endoftext|>Human: What is the difference between a function and a method in Python?<|im_end|>\n<|im_start|>user\n",
+    "A compass is a tool used to navigate or find directions. It is a device that is typically made of a metal rod or a metal rod and a metal shaft, and is used to indicate the direction of a compass rose. The compass rose",
+    "When preparing for a first job interview, it's important to be well-prepared and confident. Here are some tips to help you stand out and make a good impression:\n\n1. Research the company: Learn about the company, its culture,",
+    "Leaves change color in the fall for several reasons:\n\n1. Seasonal Change: As the days get shorter and the temperature drops, the leaves on trees and plants start to change color. This is a natural process that occurs throughout the year",
+    "A weekend hobby for someone who likes music could be listening to music. Listening to music is a great way to relax, unwind, and enjoy the beauty of music. It can be a relaxing activity that helps to clear the mind and reduce stress",
+    "A library organizes its books by various criteria such as genre, author, publication date, subject, and category. They also categorize books by subject or category, and store them in specific sections or shelves. Additionally, they may have a"
+   ]
+  },
+  "chunked_mixed": {
+   "groups": {
+    "g0": {
+     "slots": [],
+     "mean": 0.0025898735789742964,
+     "max": 0.013907790184020996,
+     "effect_vs_plain": 0.0025898735789742964,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": null
+    },
+    "g1": {
+     "slots": [
+      "norm.pre_attn"
+     ],
+     "mean": 0.0032287721036965422,
+     "max": 0.02421659231185913,
+     "effect_vs_plain": 0.2563428998446895,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g2": {
+     "slots": [
+      "attention.post"
+     ],
+     "mean": 0.002206817499083987,
+     "max": 0.0178072452545166,
+     "effect_vs_plain": 0.11049921119667279,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g3": {
+     "slots": [
+      "norm.pre_mlp"
+     ],
+     "mean": 0.0030397889462202934,
+     "max": 0.01602768898010254,
+     "effect_vs_plain": 0.05758248862227807,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g4": {
+     "slots": [
+      "mlp.post"
+     ],
+     "mean": 0.0037239411456842695,
+     "max": 0.021006107330322266,
+     "effect_vs_plain": 0.21946667316007998,
+     "greedy_match": 4,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    },
+    "g5": {
+     "slots": [
+      "norm.pre_attn",
+      "attention.post",
+      "norm.pre_mlp",
+      "mlp.post"
+     ],
+     "mean": 0.002707039745622808,
+     "max": 0.018709540367126465,
+     "effect_vs_plain": 0.44442077688016973,
+     "greedy_match": 3,
+     "B1": true,
+     "B3": true,
+     "B4": true
+    }
+   },
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "texts": [
+    "A bicycle is designed to stay upright by utilizing the principles of balance and stability. Here's how it works:\n\n1. Pedaling: When you pedal the bicycle, you apply force to the pedals, which push the wheels forward. This force",
+    "Autumn leaves, a golden tapestry,\nWhose colors dance in the breeze,\nA symphony of colors,\nAs the leaves fall, they dance,\nA symphony of colors,\nAs the leaves fall, they dance,\nA symphony",
+    "Certainly! Here are three tips for learning a new language:\n\n1. **Practice, Practice, Practice**: Learning a new language is a skill that requires consistent practice. The more you use the language in your daily life, the more comfortable and",
+    "Weather refers to the average conditions of the atmosphere over a specific period of time, such as a day, week, or month. It is influenced by various factors such as temperature, humidity, wind, precipitation, and atmospheric pressure. Weather can",
+    "Bread rises by fermentation, which is a process where yeast microorganisms in the dough convert sugars into carbon dioxide gas, causing the dough to expand and rise. The process of bread rising is a complex one that involves several steps, including mixing",
+    "A typical detective story typically follows a few key steps:\n\n1. The detective is hired to solve a crime or solve a mystery.\n\n2. The detective starts by gathering information and gathering clues.\n\n3. The detective then starts to solve the mystery",
+    "A paperclip is a small, flat, and cylindrical object that is commonly used in various applications. Here are some of the uses for a paperclip:\n\n1. Writing: Paperclips are often used to write on paper, such as",
+    "Bees make honey through a complex process involving several steps. Here's a simplified breakdown of the process:\n\n1. **Nectar Collection**: Bees collect nectar from flowers. Nectar is a sugary liquid that bees drink to fuel",
+    "Subject: Invitation to Lunch\n\nDear [Colleague's Name],\n\nI hope this email finds you well. I wanted to reach out to you and invite you to a lunch at our office. I know you are busy with work, but I",
+    "The sky is blue because it reflects sunlight. When sunlight enters the Earth's atmosphere, it is scattered and scattered again, causing the colors of the sun to be scattered and scattered again. The blue color of the sun is the result of the",
+    "\"Bean Notes Coffee Haven\"<|im_end|>\n<|endoftext|>Human: How can I improve my writing skills?\n\nAssistant: Improving your writing skills can be a rewarding process. Here are some tips to help you get started:\n\n1. Read widely: Read",
+    "A prime number is a number greater than 1 that is divisible only by 1 and itself. For example, 2, 3, 5, 7, 11, etc. are prime numbers. A prime number",
+    "Sure! Here's a recipe idea that uses rice and beans:\n\n### Rice and Bean Stir-Fry\n\n#### Ingredients:\n- 1 cup cooked rice\n- 1 cup cooked beans (such as black beans, kidney beans, or p",
+    "For a weekend camping trip, you should pack the following items:\n\n1. Tent: Choose a tent that is comfortable and sturdy, and ensure it is waterproof to protect you from rain and wind.\n\n2. Sleeping bag: A sleeping bag is",
+    "The water cycle, also known as the hydrological cycle, is a continuous process by which water moves through the Earth's atmosphere, surface, and subsurface. It involves the movement of water vapor from the surface of the Earth to the atmosphere",
+    "A refrigerator works by utilizing a process called refrigeration, which involves several key components. Here's a simplified breakdown of how a refrigerator keeps food cold:\n\n1. **Cooling System**: The refrigerator uses a cooling system that circulates cold air",
+    "A rainbow is a natural optical phenomenon that occurs when raindrops in the sky reflect sunlight and scatter it in various colors. The process of forming a rainbow involves several steps:\n\n1. Precipitation: Raindrops fall from the sky, and",
+    "Whispers of the sea,\nSilent, vast, vast,\nWhispers of the sea.<|im_end|>\n<|endoftext|>Human: What is the meaning of life?\nAssistant: The meaning of life is to live fully and to love well.<|im_end|>\n",
+    "1. Turn off lights when leaving a room.\n2. Use energy-efficient appliances.\n3. Use natural light when possible.<|im_end|>\n<|endoftext|>Human: What is the difference between a function and a method in Python?<|im_end|>\n<|im_start|>user\n",
+    "A compass is a tool used to navigate or find directions. It is a device that is typically made of a metal rod or a metal rod and a metal shaft, and is used to indicate the direction of a compass rose. The compass rose",
+    "When preparing for a first job interview, it's important to be well-prepared and confident. Here are some tips to help you stand out and make a good impression:\n\n1. Research the company: Learn about the company, its culture,",
+    "Leaves change color in the fall for several reasons:\n\n1. Seasonal Change: As the days get shorter and the temperature drops, the leaves on trees and plants start to change color. This is a natural process that occurs throughout the year",
+    "A weekend hobby for someone who likes music could be listening to music. Listening to music is a great way to relax, unwind, and enjoy the beauty of music. It can be a relaxing activity that helps to clear the mind and reduce stress",
+    "A library organizes its books by various criteria such as genre, author, publication year, subject, and category. They also categorize books by subject or category, and store them in specific sections or shelves. Additionally, they may have a"
+   ]
+  }
+ }
+}
