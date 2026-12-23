@@ -9,7 +9,14 @@ import msgspec
 import torch
 
 from sglang.srt.runtime_context import get_observability
-from sglang.srt.xmix.config import app_digest, is_write, load_xmix_apps
+from sglang.srt.xmix.config import (
+    AddVectorSpec,
+    XmixAppsConfig,
+    app_digest,
+    cond_probe,
+    is_write,
+    load_xmix_apps,
+)
 
 if TYPE_CHECKING:
     from sglang.srt.managers.req import Req
@@ -30,10 +37,15 @@ def _entries(config_path: str) -> dict[str, _AppEntry]:
         spec.name: _AppEntry(
             bit=i,
             writes=is_write(spec),
-            cache_tag=f"{spec.name}:{app_digest(spec)}" if is_write(spec) else None,
+            cache_tag=_cache_tag(config, spec) if is_write(spec) else None,
         )
         for i, spec in enumerate(config.apps)
     }
+
+
+def _cache_tag(config: XmixAppsConfig, spec: AddVectorSpec) -> str:
+    probe = None if spec.cond is None else cond_probe(config, spec)
+    return f"{spec.name}:{app_digest(spec, probe)}"
 
 
 def _apps() -> dict[str, _AppEntry]:

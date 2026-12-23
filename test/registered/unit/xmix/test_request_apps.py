@@ -8,7 +8,15 @@ import torch
 
 from sglang.srt.model_executor.forward_mode import ForwardMode
 from sglang.srt.runtime_context import get_context
+from sglang.srt.xmix import install as xmix_install
 from sglang.srt.xmix import requests as xmix_requests
+from sglang.srt.xmix.config import (
+    AddVectorSpec,
+    CondSpec,
+    LinearProbeSpec,
+    XmixAppsConfig,
+    load_xmix_apps,
+)
 from sglang.srt.xmix.reads import XmixReadsObserver, is_read_key
 from sglang.srt.xmix.requests import (
     NO_APPS,
@@ -133,6 +141,91 @@ class TestResolveRequestApps(CustomTestCase):
         torch.save(torch.full((4,), 7.0), os.path.join(self.dir.name, "a.pt"))
         xmix_requests._entries.cache_clear()
         self.assertNotEqual(resolve_request_apps(["a"]).cache_key, before)
+
+    def _rewrite(self, **cond_app):
+        with open(self.config) as f:
+            apps = [app for app in json.load(f)["apps"] if app["name"] != "ca"]
+        apps.append(
+            {
+                "name": "ca",
+                "op": "add_vector",
+                "slot": "mlp.post",
+                "layers": "all",
+                "vector": os.path.join(self.dir.name, "a.pt"),
+                **cond_app,
+            }
+        )
+        with open(self.config, "w") as f:
+            json.dump({"apps": apps}, f)
+        xmix_requests._entries.cache_clear()
+        return resolve_request_apps(["ca"]).cache_key
+
+    def test_a_conditional_write_is_keyed_by_its_condition_and_probe(self):
+        """The condition decides which rows' KV the write changes, so a changed
+        threshold or probe must not reuse KV cached under the old one."""
+        cond = {"probe": "p", "layer": 1, "compare": "bigger_than", "threshold": 0.5}
+        plain = self._rewrite()
+        gated = self._rewrite(cond=cond)
+        self.assertNotEqual(gated, plain)
+        self.assertNotEqual(self._rewrite(cond={**cond, "threshold": 0.6}), gated)
+        self.assertEqual(self._rewrite(cond=cond), gated)
+        torch.save(torch.full((1, 4), 2.0), os.path.join(self.dir.name, "p.pt"))
+        self.assertNotEqual(self._rewrite(cond=cond), gated)
+
+    def test_a_condition_must_name_a_probe_and_a_finite_threshold(self):
+        cond = {"probe": "p", "layer": 1, "compare": "bigger_than", "threshold": 0.5}
+        for bad, error in (
+            ({"probe": "nope"}, "unknown app 'nope'"),
+            ({"probe": "b"}, "'b' is not a linear_probe"),
+            # msgspec refuses a non-finite number while decoding.
+            ({"threshold": 1e400}, "out of range"),
+        ):
+            with self.subTest(bad=bad):
+                with open(self.config) as f:
+                    apps = json.load(f)["apps"]
+                apps[0]["cond"] = {**cond, **bad}
+                with open(self.config, "w") as f:
+                    # json writes 1e400 as Infinity, which is not JSON.
+                    f.write(json.dumps({"apps": apps}).replace("Infinity", "1e400"))
+                with self.assertRaisesRegex(ValueError, error):
+                    load_xmix_apps(self.config)
+
+
+class TestConditionPlacement(CustomTestCase):
+    def test_the_probe_must_run_no_later_than_the_first_gated_write(self):
+        """The gate is read in the same forward, so a probe that runs after the
+        write would gate it with the previous forward's rows. The same slot is
+        fine because reads run first there."""
+        probe = LinearProbeSpec(
+            name="p", slot="attention.post", layers=[2, 14], weights="w", bias="b"
+        )
+        cond = CondSpec(
+            probe="p", layer=14, cls=1, compare="smaller_than", threshold=0.3
+        )
+        buffer = torch.arange(2 * 5 * 3, dtype=torch.float16).reshape(2, 5, 3)
+        for slot, first, ok in (
+            ("attention.post", 14, True),
+            ("norm.pre_mlp", 14, True),
+            ("norm.pre_attn", 14, False),
+            ("mlp.post", 13, False),
+        ):
+            with self.subTest(slot=slot, first=first):
+                write = AddVectorSpec(
+                    name="w", slot=slot, layers=[first, 20], vector="v", cond=cond
+                )
+                kw = dict(
+                    spec=write,
+                    config=XmixAppsConfig(apps=[write, probe]),
+                    layers={"w": [first, 20], "p": [2, 14]},
+                    buffers={"p": buffer},
+                )
+                if not ok:
+                    with self.assertRaisesRegex(ValueError, "must run before"):
+                        xmix_install._gate(**kw)
+                    continue
+                gate = xmix_install._gate(**kw)
+                self.assertTrue(torch.equal(gate.values, buffer[1, :, 1]))
+                self.assertEqual(gate.compare, "smaller_than")
 
 
 class _Req(SimpleNamespace):

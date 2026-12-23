@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from typing import Literal, Union
+from typing import Literal, Optional, Union
 
 import msgspec
 
@@ -19,12 +19,27 @@ class _AppSpec(msgspec.Struct, frozen=True, forbid_unknown_fields=True, tag_fiel
     layers: Union[list[int], Literal["all"]]
 
 
+class CondSpec(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
+    """xMIx's ``.cond(LinearProbe.biggerThan(...))``: gate a write per row on a probe value.
+
+    The row is written only if ``probe``'s output at ``layer``, class ``cls``,
+    computed earlier in the same forward, compares true against ``threshold``.
+    """
+
+    probe: str
+    layer: int
+    compare: Literal["bigger_than", "smaller_than"]
+    threshold: float
+    cls: int = 0
+
+
 class AddVectorSpec(_AppSpec, tag="add_vector"):
     """Write: ``x += coeff * vector`` on the rows of the requests that name the app."""
 
     # Path to a torch.save'd 1-D tensor of length hidden_size.
     vector: str
     coeff: float = 1.0
+    cond: Optional[CondSpec] = None
 
 
 class LinearProbeSpec(_AppSpec, tag="linear_probe"):
@@ -58,12 +73,39 @@ def load_xmix_apps(path: str) -> XmixAppsConfig:
     bad = [n for n in names if not _NAME.fullmatch(n)]
     if bad:
         raise ValueError(f"xMIx app names may use only [A-Za-z0-9_.-], got {bad}")
+    by_name = {spec.name: spec for spec in config.apps}
+    for spec in config.apps:
+        if isinstance(spec, AddVectorSpec) and spec.cond is not None:
+            _check_cond(spec.name, spec.cond, by_name)
     return config
 
 
-def app_digest(spec: AddVectorSpec) -> str:
-    """Short hash of everything that decides what the app writes, for cache keys."""
+def _check_cond(name: str, cond: CondSpec, by_name: dict[str, XmixAppSpec]) -> None:
+    probe = by_name.get(cond.probe)
+    if probe is None:
+        raise ValueError(f"app {name!r}: cond names unknown app {cond.probe!r}")
+    if not isinstance(probe, LinearProbeSpec):
+        raise ValueError(f"app {name!r}: cond app {cond.probe!r} is not a linear_probe")
+    if cond.cls < 0:
+        raise ValueError(f"app {name!r}: cond cls must be >= 0, got {cond.cls}")
+
+
+def cond_probe(config: XmixAppsConfig, spec: AddVectorSpec) -> LinearProbeSpec:
+    (probe,) = [s for s in config.apps if s.name == spec.cond.probe]
+    return probe
+
+
+def app_digest(spec: AddVectorSpec, probe: Optional[LinearProbeSpec] = None) -> str:
+    """Short hash of everything that decides what the app writes, for cache keys.
+
+    ``probe`` is the app's condition probe, which decides where it writes.
+    """
     h = hashlib.sha256(msgspec.json.encode(spec))
-    with open(spec.vector, "rb") as f:
-        h.update(f.read())
+    paths = [spec.vector]
+    if probe is not None:
+        h.update(msgspec.json.encode(probe))
+        paths += [probe.weights, probe.bias]
+    for path in paths:
+        with open(path, "rb") as f:
+            h.update(f.read())
     return h.hexdigest()[:16]

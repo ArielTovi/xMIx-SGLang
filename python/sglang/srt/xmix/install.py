@@ -9,8 +9,14 @@ import torch
 from torch import nn
 
 from sglang.srt.runtime_context import get_exec, get_parallel, get_spec
-from sglang.srt.xmix.apps import AddVector, LinearProbe
-from sglang.srt.xmix.config import AddVectorSpec, LinearProbeSpec, load_xmix_apps
+from sglang.srt.xmix.apps import AddVector, Gate, LinearProbe
+from sglang.srt.xmix.config import (
+    AddVectorSpec,
+    LinearProbeSpec,
+    XmixAppsConfig,
+    cond_probe,
+    load_xmix_apps,
+)
 from sglang.srt.xmix.reads import XmixReadsObserver
 from sglang.srt.xmix.slots import SLOT_NAMES, layer_slots_of, token_mask_of
 
@@ -37,26 +43,29 @@ def install_xmix_apps(
         raise RuntimeError("xMIx apps are already installed in this model")
     mask = token_mask_of(model).allocate(max_num_tokens=max_num_tokens, device=device)
     config = load_xmix_apps(config_path)
+    layers = {
+        spec.name: _layer_ids(spec=spec, model_layers=sorted(slots))
+        for spec in config.apps
+    }
+    # Probes first, so a conditional write can point at its probe's buffer.
     read_buffers: dict[str, torch.Tensor] = {}
-    for bit, spec in enumerate(config.apps):
-        if spec.slot not in SLOT_NAMES:
-            raise ValueError(f"app {spec.name!r}: unknown slot {spec.slot!r}")
-        layer_ids = sorted(slots) if spec.layers == "all" else sorted(set(spec.layers))
-        missing = [i for i in layer_ids if i not in slots]
-        if missing:
-            raise ValueError(f"app {spec.name!r}: no layers {missing} in this model")
-        if isinstance(spec, AddVectorSpec):
-            hook = _add_vector(spec=spec, bit=bit, mask=mask, device=device)
-            hooks = [hook] * len(layer_ids)
-        else:
-            hooks, read_buffers[spec.name] = _linear_probes(
+    hooks: dict[str, list] = {}
+    for spec in config.apps:
+        if isinstance(spec, LinearProbeSpec):
+            hooks[spec.name], read_buffers[spec.name] = _linear_probes(
                 spec=spec,
-                num_layers=len(layer_ids),
+                num_layers=len(layers[spec.name]),
                 max_num_tokens=max_num_tokens,
                 device=device,
                 dtype=dtype,
             )
-        for i, hook in zip(layer_ids, hooks):
+    for bit, spec in enumerate(config.apps):
+        if isinstance(spec, AddVectorSpec):
+            gate = _gate(spec=spec, config=config, layers=layers, buffers=read_buffers)
+            hook = _add_vector(spec=spec, bit=bit, mask=mask, device=device, gate=gate)
+            hooks[spec.name] = [hook] * len(layers[spec.name])
+    for bit, spec in enumerate(config.apps):
+        for i, hook in zip(layers[spec.name], hooks[spec.name]):
             slots[i].add(spec.slot, hook)
         logger.info(
             "xMIx: installed app %r (%s, bit %d) at %s on layers %s",
@@ -64,9 +73,61 @@ def install_xmix_apps(
             spec.__struct_config__.tag,
             bit,
             spec.slot,
-            layer_ids,
+            layers[spec.name],
         )
     return XmixReadsObserver(read_buffers) if read_buffers else None
+
+
+def _layer_ids(*, spec, model_layers: list[int]) -> list[int]:
+    if spec.slot not in SLOT_NAMES:
+        raise ValueError(f"app {spec.name!r}: unknown slot {spec.slot!r}")
+    layer_ids = model_layers if spec.layers == "all" else sorted(set(spec.layers))
+    missing = [i for i in layer_ids if i not in model_layers]
+    if missing:
+        raise ValueError(f"app {spec.name!r}: no layers {missing} in this model")
+    return layer_ids
+
+
+def _gate(
+    *,
+    spec: AddVectorSpec,
+    config: XmixAppsConfig,
+    layers: dict[str, list[int]],
+    buffers: dict[str, torch.Tensor],
+) -> Optional[Gate]:
+    """The probe column the write reads, after checking it runs earlier in the forward."""
+    cond = spec.cond
+    if cond is None:
+        return None
+    probe = cond_probe(config, spec)
+    probe_layers = layers[probe.name]
+    if cond.layer not in probe_layers:
+        raise ValueError(
+            f"app {spec.name!r}: cond layer {cond.layer} is not one of "
+            f"{probe.name!r}'s layers {probe_layers}"
+        )
+    buffer = buffers[probe.name]
+    num_classes = buffer.shape[2]
+    if cond.cls >= num_classes:
+        raise ValueError(
+            f"app {spec.name!r}: cond cls {cond.cls}, but {probe.name!r} has "
+            f"{num_classes} classes"
+        )
+    # Same slot is fine: reads run before writes there.
+    first_write = (layers[spec.name][0], SLOT_NAMES.index(spec.slot))
+    if (cond.layer, SLOT_NAMES.index(probe.slot)) > first_write:
+        raise ValueError(
+            f"app {spec.name!r}: its probe {probe.name!r} at layer {cond.layer} "
+            f"{probe.slot} must run before the write's first layer "
+            f"{first_write[0]} {spec.slot}"
+        )
+    return Gate(
+        values=buffer[probe_layers.index(cond.layer), :, cond.cls],
+        threshold=torch.tensor(
+            [cond.threshold], dtype=torch.float32, device=buffer.device
+        ),
+        compare=cond.compare,
+    )
 
 
 def _check_supported() -> None:
@@ -86,7 +147,12 @@ def _check_supported() -> None:
 
 
 def _add_vector(
-    *, spec: AddVectorSpec, bit: int, mask: torch.Tensor, device: torch.device
+    *,
+    spec: AddVectorSpec,
+    bit: int,
+    mask: torch.Tensor,
+    device: torch.device,
+    gate: Optional[Gate],
 ) -> AddVector:
     return AddVector(
         vector=torch.load(spec.vector, map_location="cpu", weights_only=True),
@@ -94,6 +160,7 @@ def _add_vector(
         bit=bit,
         mask=mask,
         device=device,
+        gate=gate,
     )
 
 
