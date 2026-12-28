@@ -81,6 +81,7 @@ ol.rules p{font-size:15px;margin:0}
 <header class="band"><div class="wrap">
 <h1>SGLang-xMIx hook slots</h1>
 <p class="lead">Each decoder layer gets nine fixed hook slots between its kernels. A slot holds an ordered list of hooks that are captured into the CUDA graph. Hooks follow the xMIx kernel design: cuBLAS (<code>torch.mm</code>) for matrix multiplies, Triton for the per-token steps. Every hook reads a per-token mask, so each request turns on only its own apps. The radix cache keeps one namespace per set of KV-changing apps, using SGLang's existing <code>extra_key</code>, the same way it keeps LoRA adapters apart.</p>
+<p><b>Outdated:</b> this page was built from the old <code>~/xMIx</code>, which the xMIx author says is outdated. The reference is now <code>~/xMIx_v2</code> (mishaster/vLLM_Patched); see <code>xmix-docs/README.md</code>.</p>
 <p>A proposal for discussion. Nothing is implemented. Branch <code>manual_hooks</code> at 71c16c3914. Kernel numbers come from the 2026-12-20 decode profile (Qwen2.5-0.5B, Quadro GV100, layer 5).</p>
 <div class="figs">
 <div><b>9</b><span>hook slots per layer; xMIx has 4</span></div>

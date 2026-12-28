@@ -1,5 +1,9 @@
 # SGLang-xMIx: possible future improvements
 
+> **Outdated reference.** Written against the old `~/xMIx`, which the xMIx
+> author says is outdated; see [README.md](README.md). Re-check each item
+> against `~/xMIx_v2` before using it on `hooks_v2`.
+
 Ideas we chose to postpone. For now we follow the xMIx design: matrix multiplies
 go through `torch.mm` (cuBLAS), and the per-token parts are Triton kernels.
 Come back to this list once the basic version works.
